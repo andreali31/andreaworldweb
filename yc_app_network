@@ -1,0 +1,4799 @@
+Last login: Mon Mar  9 20:01:02 on ttys047
+andreali@bings-MacBook-Air ~ % codex
+╭───────────────────────────────────────╮
+│ >_ OpenAI Codex (v0.112.0)            │
+│                                       │
+│ model:     gpt-5.4   /model to change │
+│ directory: ~                          │
+╰───────────────────────────────────────╯
+
+  Tip: New Use /fast to enable our fastest inference at 2X plan usage.
+
+
+› $brainstorming Build a clean, aesthetic, interactive web app for a personal
+  relationship vector map.
+
+  Core concept:
+  - This is a graph/network visualization of people I know.
+  - I am always the central/root node and must always exist first.
+  - Each node represents one person.
+  - Each directed edge represents “who they know.”
+  - Each edge has a weight:
+    - 1 = really good friends
+    - 0.5 = acquaintances
+    - -1 = on bad terms
+  - Edge colors:
+    - 1 → green
+    - 0.5 → yellow
+    - -1 → red
+
+  Data model:
+  - Each node key is the person’s name.
+  - Each node value is that person’s background.
+  - There are 2 node/person types:
+    1. Student
+    2. Non-student (workforce or investor)
+
+  For BOTH types, store:
+  - age
+  - interests
+  - startups they built (if any)
+
+  For STUDENT nodes, also store:
+  - university
+  - major
+  - year
+
+  For NON-STUDENT nodes, also store:
+  - company
+  - current position
+
+  Functional requirements:
+  1. Start with my node already created by default.
+  2. I want to manually add new people through a form/UI.
+  3. I want to manually create directed connections between people.
+  4. When creating a connection, I should choose the relationship weight (1,
+  0.5, or -1).
+  5. On click of a node, show that person’s details in a side panel or modal.
+  6. I should be able to edit or delete nodes and edges.
+  7. The graph should support many people and scale well as it grows.
+  8. I should be able to zoom in and out smoothly.
+  9. I should be able to click-and-drag/pan around the graph like Google Maps.
+  10. I should be able to drag nodes if needed, but the graph should still try
+  to stay neat and organized automatically.
+  11. Use a force-directed or similarly intelligent layout so the web remains
+  visually readable.
+  12. Make the design aesthetic, modern, minimal, and polished.
+
+  Design requirements:
+  - Keep the UI elegant and uncluttered.
+  - Use a dark or neutral modern theme.
+  - Nodes should look distinct and attractive, not plain default circles.
+  - My node should be visually emphasized so it always stands out.
+  - Use smooth animations for hover, zoom, dragging, and selection.
+  - The network should feel like an exploratory map, not a spreadsheet.
+  - Keep spacing and typography clean and refined.
+
+  Suggested implementation:
+  - Build this as a single-page web app.
+  - Use React for the frontend.
+  - Use a graph visualization library well-suited for large interactive
+  networks, such as React Flow, Cytoscape.js, Sigma.js, vis-network, or D3.
+  - Prioritize smooth pan/zoom performance and visual clarity.
+  - Use local state first; persistence can be localStorage for now.
+  - Structure the code so a backend/database can be added later.
+
+  Nice-to-have features:
+  - Search for a person by name.
+  - Filter by person type (student vs non-student).
+  - Filter/highlight by edge type (green/yellow/red).
+  - Show a small legend explaining edge colors and weights.
+  - Auto-save graph data to localStorage.
+  - Export/import graph data as JSON.
+
+  Please generate:
+  1. A production-quality React app
+  2. Clean component structure
+  3. A sensible sample dataset including my root node plus a few example people
+  4. Good styling
+  5. Clear comments explaining the data model and major interaction logic
+
+  Important:
+  - Do not make this look like an admin dashboard.
+  - Make it feel like a beautiful interactive relationship map.
+  - The graph should remain usable even when it becomes very large.
+  - Focus heavily on aesthetics, smooth interaction, and organization.
+
+
+• Using brainstorming first because this is creative product work. I’m checking
+  the project context now so I can ground the design in the existing app
+  structure before asking a single clarifying question.
+
+• Updated Plan
+  └ □ Explore project context: inspect files, docs, and recent commits
+    □ Ask one clarifying question to narrow constraints and success criteria
+    □ Propose 2-3 implementation approaches with trade-offs
+    □ Present the design in sections and get approval
+    □ Write approved design doc to docs/plans and commit it
+    □ Transition to implementation planning
+
+• Ran pwd
+  └ /Users/andreali
+
+• Ran git log --oneline -5
+  └ fatal: not a git repository (or any of the parent directories): .git
+
+• Explored
+  └ List ls -la
+    List rg --files -g package.json -g pnpm-lock.yaml -g yarn.lock -g package-
+         lock.json -g 'README*' -g 'docs/**' -g 'src/**' -g 'app/**' -g 'pages/
+**'
+         -g 'components/**' -g 'vite.config.*' -g 'next.config.*' -g
+tsconfig.json
+
+────────────────────────────────────────────────────────────────────────────────
+
+• I found one existing frontend project at ipad-dashboard-site; the home
+  directory itself is not a git repo, so I’m reading that app’s setup next to
+  avoid designing against the wrong stack.
+
+• Explored
+  └ Read README.md, package.json
+    List src
+
+• Ran git log --oneline -5
+  └ fatal: not a git repository (or any of the parent directories): .git
+
+────────────────────────────────────────────────────────────────────────────────
+
+• ipad-dashboard-site is a standalone Next 15 App Router app, but it also isn’t
+  under git, so there’s no commit history to anchor against. I’m reading the
+  entry components now, then I’ll ask the first design question.
+
+• Explored
+  └ Read DashboardClient.tsx, page.tsx, globals.css
+
+• Updated Plan
+  └ Project context is clear enough to start refining scope. The obvious
+    existing frontend target is the Next.js app at /Users/andreali/ipad-
+    dashboard-site.
+    ✔ Explore project context: inspect files, docs, and recent commits
+    □ Ask one clarifying question to narrow constraints and success criteria
+    □ Propose 2-3 implementation approaches with trade-offs
+    □ Present the design in sections and get approval
+    □ Write approved design doc to docs/plans and commit it
+    □ Transition to implementation planning
+
+────────────────────────────────────────────────────────────────────────────────
+
+• The existing frontend project is a Next 15 app at /Users/andreali/ipad-
+  dashboard-site, and it’s the only clear React target in this workspace.
+
+  Should this relationship-map app live inside that existing Next app, or do you
+  want it as a separate new React app in its own folder?
+
+
+› own folder
+
+
+• A separate app is the right boundary here; it avoids forcing a graph-heavy
+  interaction model into the dashboard project. I’m narrowing the initial
+  product shape next so the design can be concrete instead of overbuilt.
+
+• For the first version, should the graph represent only your perspective with
+  you as the guaranteed root and all other people editable by you, or do you
+  want it designed now for multiple “owner” maps/accounts later?
+
+
+› only my perspective
+
+
+• That keeps the model simpler and lets the design optimize around one anchored
+  root node instead of multi-tenant concerns. I’m locking the ownership model to
+  a single personal map and checking the next constraint that affects the visual
+  architecture most.
+
+• Should the node details panel be persistent as a right-side inspector on
+  desktop and become a modal/drawer on mobile, or do you want every detail view
+  to open as a modal regardless of screen size?
+
+
+› first version
+
+
+• A desktop inspector with a mobile drawer is the better fit for this kind of
+  exploratory map; it keeps the canvas usable while preserving quick edits. One
+  more constraint will determine the graph library choice and performance
+  envelope.
+
+• Do you want the first version to optimize for roughly hundreds of people on
+  one map, or do you expect it to push into low-thousands soon?
+
+
+› hundreds
+
+
+• That performance target points toward a force-directed canvas-first graph
+  rather than a DOM-heavy node editor. I have enough to compare viable
+  approaches and recommend one before turning it into a concrete design.
+
+• Updated Plan
+  └ Key product constraints are now clear: separate app, single-owner
+    perspective, inspector-on-desktop, and target scale in the hundreds.
+    ✔ Explore project context: inspect files, docs, and recent commits
+    ✔ Ask one clarifying question to narrow constraints and success criteria
+    □ Propose 2-3 implementation approaches with trade-offs
+    □ Present the design in sections and get approval
+    □ Write approved design doc to docs/plans and commit it
+    □ Transition to implementation planning
+
+• Three viable approaches:
+
+  1. Sigma.js + graphology with a React shell. This is my recommendation.
+     It gives strong pan/zoom performance for graphs in the hundreds, keeps
+     rendering on canvas/WebGL instead of many DOM nodes, and works well for an
+     exploratory-map feel. The tradeoff is that custom node UI is less plug-and-
+     play than React Flow, so editing interactions need a bit more deliberate
+     integration.
+  2. Cytoscape.js with React integration.
+     This is mature, feature-rich, and good at graph layouts plus interaction
+     patterns. It is a strong fallback if you want more built-in graph behaviors
+     out of the box. The tradeoff is that its styling and React integration can
+     feel more “graph tool” than “crafted product” unless we put extra work into
+     the shell.
+  3. React Flow with custom layout.
+     This is easiest for forms, edge editing, and custom React-rendered nodes.
+     The problem is that it naturally feels like a node editor, which cuts
+     against your “exploratory relationship map” goal, and it is less ideal when
+     the graph grows denser.
+
+  Recommendation: use Sigma.js + graphology, then build the form/editing/search/
+  filter experience around it in React. That best matches your priorities:
+  aesthetic map feel, smooth interaction, and scalability to hundreds.
+
+  If that direction looks right, I’ll present the design in sections, starting
+  with architecture and data model.
+
+
+› yes
+
+
+• I’m moving from options to the concrete design now. First I’ll pin down
+  architecture and data shape, because that determines whether the rest of the
+  interactions stay clean or turn brittle later.
+
+• Architecture
+
+  Build a standalone React app in its own folder, using Vite + TypeScript for a
+  lean SPA and Sigma.js + graphology for the graph canvas. The app should have
+  two layers:
+
+  1. A graph engine layer that owns nodes, edges, layout state, selection state,
+     and graph mutations.
+  2. A UI shell layer that owns forms, inspector, filters, search, import/
+     export, and localStorage sync.
+
+  The graph itself should be the main surface, full-bleed and immersive. A
+  compact floating top bar handles search/filter/import/export. A right-side
+  inspector on desktop shows selected person details and edit actions; on
+  mobile, the same content becomes a drawer. Creation flows should open as
+  lightweight glass-panel forms rather than route changes or bulky dashboard
+  cards.
+
+  Data model:
+
+  - PersonNode
+      - id
+      - name
+      - type: "student" | "nonStudent"
+      - age
+      - interests: string[]
+      - startupsBuilt: string[]
+      - background
+      - studentInfo? { university, major, year }
+      - nonStudentInfo? { company, currentPosition }
+      - isRoot
+      - createdAt, updatedAt
+  - RelationshipEdge
+      - id
+      - source
+      - target
+      - weight: 1 | 0.5 | -1
+      - createdAt, updatedAt
+
+  Persist the full map as a versioned JSON document in localStorage so we can
+  migrate later if a backend is added.
+
+  Does this architecture and data model look right so far?
+
+
+› yes
+
+
+• The foundation is set, so I’m defining interaction behavior next. This is the
+  section that will make or break whether the app feels like a map instead of a
+  CRUD tool.
+
+• Interaction Model
+
+  The root node should always exist and always be visually dominant: larger
+  size, brighter glow, persistent label, and anchored near the visual center
+  when the layout stabilizes. Other nodes orbit around it according to
+  relationship structure, with the force layout continuously nudging the graph
+  into readable clusters. Users can still drag nodes manually; when released,
+  the layout should gently re-balance rather than snap aggressively.
+
+  Primary interactions:
+
+  - Click node: select it, center it softly if off-screen, open/update
+    inspector.
+  - Hover node: brighten connected edges and dim unrelated graph content.
+  - Drag canvas: pan freely like a map.
+  - Scroll/pinch: smooth zoom with sensible min/max bounds.
+  - Drag node: reposition temporarily while preserving graph physics.
+  - Click edge: inspect/edit/delete the relationship.
+  - Empty-canvas click: clear selection.
+
+  Creation/edit flows:
+
+  - “Add person” opens a compact form with type-aware fields.
+  - “Add connection” lets you choose source, target, and weight.
+  - Editing happens from the inspector so it stays contextual.
+  - Delete node should require confirmation and also remove connected edges.
+  - Delete edge should be one click from its inspector state.
+
+  Scale/readability features:
+
+  - Search jumps to and selects a person.
+  - Filters can fade non-matching nodes instead of removing them, which
+    preserves spatial memory.
+  - Edge legend remains visible but understated.
+  - Labels can be smart: always show root + selected + nearby/zoomed labels;
+    hide distant labels when zoomed out to reduce clutter.
+
+  This should feel more like navigating a living constellation than operating a
+  diagramming tool.
+
+  Does this interaction model match what you want?
+
+
+› yes
+
+
+• I’m finishing the design with the visual system, state flow, and validation
+  strategy. After that, if it reads correctly, I’ll turn it into the design doc
+  and stop before implementation as required by the brainstorming flow.
+
+• Visual System
+
+  Use a dark, neutral atmospheric theme with subtle texture and depth, not a
+  dashboard grid. The background should feel spatial: layered gradients, low-
+  contrast noise, and faint radial lighting so the graph reads like an
+  illuminated field. Typography should be refined and restrained, with one
+  expressive display face for headings and a highly legible sans-serif for
+  controls and body text.
+
+  Nodes should not be plain circles. Each node can use a softly rounded capsule/
+  orb treatment with an inner glow, compact type badge, and understated ring
+  states for hover/selection. The root node should be unmistakable: slightly
+  larger, brighter halo, and a unique accent treatment. Edge colors follow your
+  weight system exactly:
+
+  - 1 green
+  - 0.5 yellow
+  - -1 red
+
+  Those edges should animate subtly on selection and hover, but idle motion
+  should stay minimal so the graph feels calm. UI chrome should be translucent
+  and minimal, with floating panels instead of hard sidebars.
+
+  State, Storage, and Component Structure
+
+  Suggested structure:
+
+  - app-shell for layout and floating controls
+  - graph-canvas for Sigma integration and interaction bridge
+  - inspector-panel for selected node/edge details
+  - person-form and connection-form
+  - search-filter-bar
+  - legend
+  - storage utilities
+  - sample-data seed module
+  - types and graph mutation helpers
+
+  State should live in a top-level store, ideally Zustand or a reducer-based
+  context. I recommend Zustand here because graph edits, selection, filters, and
+  persistence are easier to keep isolated without prop-drilling. Autosave should
+  debounce writes to localStorage. Import/export should validate schema version
+  and reject malformed JSON cleanly.
+
+  Error Handling and Testing
+
+  Guardrails:
+
+  - Prevent deleting the root node.
+  - Prevent creating self-edges unless explicitly allowed; I recommend
+    disallowing them.
+  - Prevent duplicate identical directed edges.
+  - Validate required fields by person type.
+  - Handle corrupted localStorage by falling back to sample seed data with a
+    visible notice.
+
+  Testing should cover:
+
+  - graph mutations
+  - type-specific form validation
+  - persistence and hydration
+  - import/export schema validation
+  - key interaction states such as selection, filtering, and edge color mapping
+
+  If this last section looks right, I’ll write the approved design to docs/
+  plans/2026-03-15-relationship-vector-map-design.md.
+
+
+› yes
+
+
+• The design is approved, so I’m writing it down in docs/plans now. After that
+  I’ll check whether there’s a git repo available for the required commit step;
+  if not, I’ll call that out explicitly rather than pretending it succeeded.
+
+• Updated Plan
+  └ The design has been approved section by section. I’m documenting it now and
+    then checking whether the commit step is actually possible in this
+    workspace.
+    ✔ Explore project context: inspect files, docs, and recent commits
+    ✔ Ask one clarifying question to narrow constraints and success criteria
+    ✔ Propose 2-3 implementation approaches with trade-offs
+    ✔ Present the design in sections and get approval
+    □ Write approved design doc to docs/plans and commit it
+    □ Transition to implementation planning
+
+
+• Added docs/plans/2026-03-15-relationship-vector-map-design.md (+260 -0)
+      1 +# Relationship Vector Map Design
+      2 +
+      3 +Date: 2026-03-15
+      4 +
+      5 +## Goal
+      6 +
+      7 +Build a standalone React web app for a personal relationship vector map
+         . The app should feel like an exploratory map rather than an admin dash
+         board or node editor. It should support a few hundred people smoothly,
+         center on a guaranteed root node representing the owner, and make it ea
+         sy to add, edit, inspect, and remove people and relationships.
+      8 +
+      9 +## Product Constraints
+     10 +
+     11 +- The app lives in its own folder, separate from existing projects.
+     12 +- The map represents only one owner's perspective.
+     13 +- The owner/root node must always exist and cannot be deleted.
+     14 +- Desktop uses a persistent right-side inspector.
+     15 +- Mobile uses a drawer version of the inspector.
+     16 +- The first version should optimize for graphs in the hundreds, not tho
+         usands.
+     17 +
+     18 +## Recommended Technical Approach
+     19 +
+     20 +Use `Sigma.js` with `graphology` inside a React + TypeScript single-pag
+         e app.
+     21 +
+     22 +### Why this approach
+     23 +
+     24 +- Better fit for an exploratory relationship map than a flowchart-style
+          editor.
+     25 +- Strong pan/zoom performance for graphs in the hundreds.
+     26 +- Canvas/WebGL rendering avoids the overhead of many DOM-rendered nodes
+         .
+     27 +- Supports force-directed layouts and interactive graph behaviors clean
+         ly.
+     28 +
+     29 +### Alternatives considered
+     30 +
+     31 +1. `Cytoscape.js`
+     32 +   - Strong graph capabilities and mature ecosystem.
+     33 +   - Slightly more likely to feel like a graph tool unless the surround
+         ing product shell is heavily customized.
+     34 +2. `React Flow`
+     35 +   - Easier custom node UI and CRUD-oriented editing.
+     36 +   - Less aligned with the desired "beautiful exploratory map" feel and
+          less ideal for denser graphs.
+     37 +
+     38 +## Architecture
+     39 +
+     40 +The app should have two layers:
+     41 +
+     42 +1. A graph engine layer for graph data, layout state, selection state,
+         and mutations.
+     43 +2. A UI shell layer for forms, inspector, filters, search, legend, impo
+         rt/export, and local persistence.
+     44 +
+     45 +### App shell
+     46 +
+     47 +- Full-screen graph canvas as the primary surface.
+     48 +- Floating top control bar for search, filters, import/export, and add
+         actions.
+     49 +- Persistent inspector panel on desktop.
+     50 +- Drawer inspector on mobile.
+     51 +- Compact forms in floating panels or overlays rather than route change
+         s.
+     52 +
+     53 +## Data Model
+     54 +
+     55 +Persist the full map as a versioned JSON document so a backend can be a
+         dded later without rewriting the shape.
+     56 +
+     57 +### `PersonNode`
+     58 +
+     59 +- `id: string`
+     60 +- `name: string`
+     61 +- `type: "student" | "nonStudent"`
+     62 +- `age: number`
+     63 +- `interests: string[]`
+     64 +- `startupsBuilt: string[]`
+     65 +- `background: string`
+     66 +- `studentInfo?: { university: string; major: string; year: string }`
+     67 +- `nonStudentInfo?: { company: string; currentPosition: string }`
+     68 +- `isRoot: boolean`
+     69 +- `createdAt: string`
+     70 +- `updatedAt: string`
+     71 +
+     72 +### `RelationshipEdge`
+     73 +
+     74 +- `id: string`
+     75 +- `source: string`
+     76 +- `target: string`
+     77 +- `weight: 1 | 0.5 | -1`
+     78 +- `createdAt: string`
+     79 +- `updatedAt: string`
+     80 +
+     81 +### Graph document
+     82 +
+     83 +- `version: number`
+     84 +- `nodes: PersonNode[]`
+     85 +- `edges: RelationshipEdge[]`
+     86 +
+     87 +## Interaction Design
+     88 +
+     89 +The graph should behave like a living constellation.
+     90 +
+     91 +### Core behavior
+     92 +
+     93 +- The root node is always present and visually emphasized.
+     94 +- The root remains near the center once layout settles.
+     95 +- A force-directed layout keeps clusters readable.
+     96 +- Users can drag nodes manually.
+     97 +- After drag release, the layout should gently rebalance rather than sn
+         ap.
+     98 +
+     99 +### Primary interactions
+    100 +
+    101 +- Click node to select and open inspector.
+    102 +- Soft-center the selected node if it is off-screen.
+    103 +- Hover node to highlight connected edges and fade unrelated content.
+    104 +- Drag empty canvas to pan freely.
+    105 +- Scroll or pinch to zoom smoothly with bounded limits.
+    106 +- Click edge to inspect or edit the relationship.
+    107 +- Click empty canvas to clear selection.
+    108 +
+    109 +### CRUD flows
+    110 +
+    111 +- "Add person" opens a type-aware form.
+    112 +- "Add connection" lets the user choose source, target, and weight.
+    113 +- Inspector is the main place for editing and deletion.
+    114 +- Deleting a node removes connected edges after confirmation.
+    115 +- Deleting an edge is available directly from edge inspector state.
+    116 +
+    117 +### Readability at scale
+    118 +
+    119 +- Search selects and jumps to a person by name.
+    120 +- Filters fade non-matching content rather than removing it.
+    121 +- Labels remain smart:
+    122 +  - Always show the root label.
+    123 +  - Always show the selected label.
+    124 +  - Show nearby labels when zoomed in.
+    125 +  - Hide distant labels when zoomed out.
+    126 +
+    127 +## Visual Design
+    128 +
+    129 +Use a dark or neutral modern theme with a spatial, atmospheric feel.
+    130 +
+    131 +### Visual direction
+    132 +
+    133 +- Background uses layered gradients, low-contrast texture, and subtle r
+         adial light.
+    134 +- The graph should feel immersive, calm, and polished.
+    135 +- Avoid dashboard panels, tables, or back-office styling.
+    136 +
+    137 +### Typography
+    138 +
+    139 +- One expressive heading face for titles.
+    140 +- One clean, highly legible sans-serif for controls and body text.
+    141 +- Spacing and text density should remain restrained.
+    142 +
+    143 +### Node styling
+    144 +
+    145 +- Avoid plain default circles.
+    146 +- Nodes should use a refined orb or capsule treatment.
+    147 +- Include subtle glow, type indication, and clear hover/selected states
+         .
+    148 +- The root node must stand out with larger scale and a stronger halo/ac
+         cent.
+    149 +
+    150 +### Edge styling
+    151 +
+    152 +- `1` maps to green.
+    153 +- `0.5` maps to yellow.
+    154 +- `-1` maps to red.
+    155 +- Edge animation should be subtle and mostly reserved for hover/selecti
+         on.
+    156 +
+    157 +### UI chrome
+    158 +
+    159 +- Floating translucent panels.
+    160 +- Minimal persistent controls.
+    161 +- Smooth transitions for hover, zoom, drag, and selection.
+    162 +
+    163 +## State Management
+    164 +
+    165 +Use a top-level client store. `Zustand` is the recommended choice.
+    166 +
+    167 +### Why Zustand
+    168 +
+    169 +- Keeps graph mutations, selection, filters, and persistence logic cent
+         ralized.
+    170 +- Avoids prop-drilling across graph canvas, forms, and inspector.
+    171 +- Easier to maintain than a deeply nested context/reducer setup for thi
+         s interaction-heavy app.
+    172 +
+    173 +### State responsibilities
+    174 +
+    175 +- Graph document
+    176 +- Selected node/edge
+    177 +- Search query
+    178 +- Active filters
+    179 +- UI panel visibility
+    180 +- Autosave status
+    181 +
+    182 +## Persistence and Import/Export
+    183 +
+    184 +Start with localStorage persistence.
+    185 +
+    186 +### Persistence behavior
+    187 +
+    188 +- Seed initial sample data on first load.
+    189 +- Debounce autosave writes.
+    190 +- Hydrate from localStorage on load.
+    191 +- Store schema version for future migration support.
+    192 +
+    193 +### Import/export
+    194 +
+    195 +- Export current graph as JSON.
+    196 +- Import a JSON file into the current schema.
+    197 +- Validate document shape and version before accepting import.
+    198 +- Show a clear error if the file is malformed.
+    199 +
+    200 +## Validation and Guardrails
+    201 +
+    202 +- Root node cannot be deleted.
+    203 +- Root node always exists.
+    204 +- Self-edges are disallowed.
+    205 +- Duplicate directed edges with the same source and target are disallow
+         ed.
+    206 +- Student-specific required fields must be enforced.
+    207 +- Non-student-specific required fields must be enforced.
+    208 +- Corrupted localStorage should fall back to seeded sample data with a
+         visible notice.
+    209 +
+    210 +## Suggested Component Structure
+    211 +
+    212 +- `AppShell`
+    213 +- `GraphCanvas`
+    214 +- `InspectorPanel`
+    215 +- `PersonForm`
+    216 +- `ConnectionForm`
+    217 +- `SearchFilterBar`
+    218 +- `Legend`
+    219 +- `sampleData`
+    220 +- `storage`
+    221 +- `types`
+    222 +- `graphMutations`
+    223 +
+    224 +## Sample Data Requirements
+    225 +
+    226 +Provide a sensible seeded graph including:
+    227 +
+    228 +- The root node representing the owner.
+    229 +- Several student nodes.
+    230 +- Several non-student nodes.
+    231 +- A mix of positive, neutral, and negative directed relationships.
+    232 +- Enough variation to demonstrate clustering, inspector details, filter
+         s, and legend behavior.
+    233 +
+    234 +## Testing Strategy
+    235 +
+    236 +Prioritize tests for logic-heavy areas.
+    237 +
+    238 +### Unit/integration coverage
+
+
+────────────────────────────────────────────────────────────────────────────────
+
+• The design doc is written. I’m checking whether there’s any git repository
+  available at this level for the required commit, and whether a follow-on
+  planning skill exists in this session.
+
+✔ You approved codex to run git rev-parse --show-toplevel this time
+
+• Explored
+  └ List .system
+    List skills
+
+• Ran git rev-parse --show-toplevel
+  └ fatal: not a git repository (or any of the parent directories): .git
+
+────────────────────────────────────────────────────────────────────────────────
+
+• There’s no git repository at /Users/andreali, so I can’t make the required
+  commit from the brainstorming workflow. The writing-plans skill also isn’t
+  available in this session, so I can only hand off to the next step manually
+  rather than invoking it.
+
+• Updated Plan
+  └ The approved design doc has been written. The commit step is blocked
+    because /Users/andreali is not a git repository, and the requested follow-on
+    writing-plans skill is not installed in this session.
+    ✔ Explore project context: inspect files, docs, and recent commits
+    ✔ Ask one clarifying question to narrow constraints and success criteria
+    ✔ Propose 2-3 implementation approaches with trade-offs
+    ✔ Present the design in sections and get approval
+    ✔ Write approved design doc to docs/plans and commit it
+    ✔ Transition to implementation planning
+
+• The approved design is saved at 2026-03-15-relationship-vector-map-design.md.
+
+  Two workflow constraints remain:
+
+  - I could not commit it because /Users/andreali is not a git repository.
+  - I could not invoke writing-plans because that skill is not available in this
+    session.
+
+  If you want, the next step is to move into implementation planning manually
+  and then build the app in a new folder.
+
+
+› https://github.com/andreali31/andreaworldweb use this github repo
+
+
+• I’m switching the target context to that GitHub repo and checking its current
+  structure first. If it’s the right home for the app, I’ll base the next step
+  on that codebase instead of the local home directory.
+
+• Searched
+
+• Searched site:github.com/andreali31/andreaworldweb GitHub
+
+────────────────────────────────────────────────────────────────────────────────
+
+• The repo page isn’t reliably retrievable through the browser tool, so the
+  direct way to use that codebase is to clone it locally. I’m requesting network
+  access to pull the repo into the workspace so I can inspect its actual
+  structure and continue from there.
+
+• The harness won’t let me request escalated network access directly here. I’m
+  checking whether the repo already exists locally under your home directory
+  before I ask you for anything else.
+
+• Explored
+  └ Search andreaworldweb in andreali
+    Search .git in andreali
+
+────────────────────────────────────────────────────────────────────────────────
+
+• I can use that repo, but I can’t pull it from GitHub directly in this harness:
+  networked git clone is blocked here, and /Users/andreali does not already
+  contain a readable local checkout I can rely on.
+
+  If you want me to proceed in that repo, give me one of these:
+
+  - the local path to an existing checkout, or
+  - clone it yourself into /Users/andreali and tell me the folder name.
+
+  Once I have the local path, I’ll inspect the codebase there and continue from
+  that repo.
+
+
+› ok use the folder aww on my desktop
+
+
+• I’m switching to the local repo at Desktop/aww and checking whether it’s a git
+  repository with the app structure we need. If it is, I’ll relocate the design
+  workflow there and close the repo-specific gaps cleanly.
+
+• Explored
+  └ List aww
+    List aww
+
+• Ran git -C /Users/andreali/Desktop/aww log --oneline -5
+  └ fatal: not a git repository (or any of the parent directories): .git
+
+✔ You approved codex to run git -C /Users/andreali/Desktop/aww rev-parse --show-
+  toplevel this time
+
+• Ran git -C /Users/andreali/Desktop/aww rev-parse --show-toplevel
+  └ fatal: not a git repository (or any of the parent directories): .git
+
+────────────────────────────────────────────────────────────────────────────────
+
+• /Users/andreali/Desktop/aww is currently empty and not a git repo, so there’s
+  nothing there to inspect or commit into yet.
+
+  If you want this to be the target, the next step is either:
+
+  - clone andreaworldweb into /Users/andreali/Desktop/aww, or
+  - give me the correct local repo path if it’s somewhere else.
+
+  Once the repo is actually present locally, I can continue in that codebase.
+
+
+› first
+
+
+• Clone the repo into /Users/andreali/Desktop/aww, then tell me when it’s there.
+
+  Use:
+
+  git clone https://github.com/andreali31/andreaworldweb.git /Users/andreali/De
+  sktop/aww
+
+  After that, I’ll continue from that repo.
+
+
+› yes
+
+
+• Tell me once the clone finishes. Then I’ll inspect /Users/andreali/Desktop/aww
+  and proceed there.
+
+
+› andreali@bings-MacBook-Air ~ %  git clone
+  https://github.com/andreali31/andreaworldweb.git /Users/andreali/Desktop/aww
+  Cloning into '/Users/andreali/Desktop/aww'...
+  warning: You appear to have cloned an empty repository.
+
+
+• The repo exists now, but Git reports it is empty. I’m verifying the repository
+  state in /Users/andreali/Desktop/aww, then I can place the approved design doc
+  there and commit it so the brainstorming workflow is properly anchored to the
+  target repo.
+
+• Explored
+  └ List aww
+
+• Ran git -C /Users/andreali/Desktop/aww status --short --branch
+  └ ## No commits yet on main...origin/main [gone]
+
+✔ You approved codex to run git -C /Users/andreali/Desktop/aww rev-parse --show-
+  toplevel this time
+
+• Ran git -C /Users/andreali/Desktop/aww rev-parse --show-toplevel
+  └ /Users/andreali/Desktop/aww
+
+────────────────────────────────────────────────────────────────────────────────
+
+• The repo is valid now, just empty with no commits. I’m adding the approved
+  design doc into this repo under docs/plans and then creating the initial
+  commit so the brainstorming workflow is complete on the actual target
+  repository.
+
+
+• Added Desktop/aww/docs/plans/2026-03-15-relationship-vector-map-design.md
+(+260 -0)
+      1 +# Relationship Vector Map Design
+      2 +
+      3 +Date: 2026-03-15
+      4 +
+      5 +## Goal
+      6 +
+      7 +Build a standalone React web app for a personal relationship vector map
+         . The app should feel like an exploratory map rather than an admin dash
+         board or node editor. It should support a few hundred people smoothly,
+         center on a guaranteed root node representing the owner, and make it ea
+         sy to add, edit, inspect, and remove people and relationships.
+      8 +
+      9 +## Product Constraints
+     10 +
+     11 +- The app lives in its own folder, separate from existing projects.
+     12 +- The map represents only one owner's perspective.
+     13 +- The owner/root node must always exist and cannot be deleted.
+     14 +- Desktop uses a persistent right-side inspector.
+     15 +- Mobile uses a drawer version of the inspector.
+     16 +- The first version should optimize for graphs in the hundreds, not tho
+         usands.
+     17 +
+     18 +## Recommended Technical Approach
+     19 +
+     20 +Use `Sigma.js` with `graphology` inside a React + TypeScript single-pag
+         e app.
+     21 +
+     22 +### Why this approach
+     23 +
+     24 +- Better fit for an exploratory relationship map than a flowchart-style
+          editor.
+     25 +- Strong pan/zoom performance for graphs in the hundreds.
+     26 +- Canvas/WebGL rendering avoids the overhead of many DOM-rendered nodes
+         .
+     27 +- Supports force-directed layouts and interactive graph behaviors clean
+         ly.
+     28 +
+     29 +### Alternatives considered
+     30 +
+     31 +1. `Cytoscape.js`
+     32 +   - Strong graph capabilities and mature ecosystem.
+     33 +   - Slightly more likely to feel like a graph tool unless the surround
+         ing product shell is heavily customized.
+     34 +2. `React Flow`
+     35 +   - Easier custom node UI and CRUD-oriented editing.
+     36 +   - Less aligned with the desired "beautiful exploratory map" feel and
+          less ideal for denser graphs.
+     37 +
+     38 +## Architecture
+     39 +
+     40 +The app should have two layers:
+     41 +
+     42 +1. A graph engine layer for graph data, layout state, selection state,
+         and mutations.
+     43 +2. A UI shell layer for forms, inspector, filters, search, legend, impo
+         rt/export, and local persistence.
+     44 +
+     45 +### App shell
+     46 +
+     47 +- Full-screen graph canvas as the primary surface.
+     48 +- Floating top control bar for search, filters, import/export, and add
+         actions.
+     49 +- Persistent inspector panel on desktop.
+     50 +- Drawer inspector on mobile.
+     51 +- Compact forms in floating panels or overlays rather than route change
+         s.
+     52 +
+     53 +## Data Model
+     54 +
+     55 +Persist the full map as a versioned JSON document so a backend can be a
+         dded later without rewriting the shape.
+     56 +
+     57 +### `PersonNode`
+     58 +
+     59 +- `id: string`
+     60 +- `name: string`
+     61 +- `type: "student" | "nonStudent"`
+     62 +- `age: number`
+     63 +- `interests: string[]`
+     64 +- `startupsBuilt: string[]`
+     65 +- `background: string`
+     66 +- `studentInfo?: { university: string; major: string; year: string }`
+     67 +- `nonStudentInfo?: { company: string; currentPosition: string }`
+     68 +- `isRoot: boolean`
+     69 +- `createdAt: string`
+     70 +- `updatedAt: string`
+     71 +
+     72 +### `RelationshipEdge`
+     73 +
+     74 +- `id: string`
+     75 +- `source: string`
+     76 +- `target: string`
+     77 +- `weight: 1 | 0.5 | -1`
+     78 +- `createdAt: string`
+     79 +- `updatedAt: string`
+     80 +
+     81 +### Graph document
+     82 +
+     83 +- `version: number`
+     84 +- `nodes: PersonNode[]`
+     85 +- `edges: RelationshipEdge[]`
+     86 +
+     87 +## Interaction Design
+     88 +
+     89 +The graph should behave like a living constellation.
+     90 +
+     91 +### Core behavior
+     92 +
+     93 +- The root node is always present and visually emphasized.
+     94 +- The root remains near the center once layout settles.
+     95 +- A force-directed layout keeps clusters readable.
+     96 +- Users can drag nodes manually.
+     97 +- After drag release, the layout should gently rebalance rather than sn
+         ap.
+     98 +
+     99 +### Primary interactions
+    100 +
+    101 +- Click node to select and open inspector.
+    102 +- Soft-center the selected node if it is off-screen.
+    103 +- Hover node to highlight connected edges and fade unrelated content.
+    104 +- Drag empty canvas to pan freely.
+    105 +- Scroll or pinch to zoom smoothly with bounded limits.
+    106 +- Click edge to inspect or edit the relationship.
+    107 +- Click empty canvas to clear selection.
+    108 +
+    109 +### CRUD flows
+    110 +
+    111 +- "Add person" opens a type-aware form.
+    112 +- "Add connection" lets the user choose source, target, and weight.
+    113 +- Inspector is the main place for editing and deletion.
+    114 +- Deleting a node removes connected edges after confirmation.
+    115 +- Deleting an edge is available directly from edge inspector state.
+    116 +
+    117 +### Readability at scale
+    118 +
+    119 +- Search selects and jumps to a person by name.
+    120 +- Filters fade non-matching content rather than removing it.
+    121 +- Labels remain smart:
+    122 +  - Always show the root label.
+    123 +  - Always show the selected label.
+    124 +  - Show nearby labels when zoomed in.
+    125 +  - Hide distant labels when zoomed out.
+    126 +
+    127 +## Visual Design
+    128 +
+    129 +Use a dark or neutral modern theme with a spatial, atmospheric feel.
+    130 +
+    131 +### Visual direction
+    132 +
+    133 +- Background uses layered gradients, low-contrast texture, and subtle r
+         adial light.
+    134 +- The graph should feel immersive, calm, and polished.
+    135 +- Avoid dashboard panels, tables, or back-office styling.
+    136 +
+    137 +### Typography
+    138 +
+    139 +- One expressive heading face for titles.
+    140 +- One clean, highly legible sans-serif for controls and body text.
+    141 +- Spacing and text density should remain restrained.
+    142 +
+    143 +### Node styling
+    144 +
+    145 +- Avoid plain default circles.
+    146 +- Nodes should use a refined orb or capsule treatment.
+    147 +- Include subtle glow, type indication, and clear hover/selected states
+         .
+    148 +- The root node must stand out with larger scale and a stronger halo/ac
+         cent.
+    149 +
+    150 +### Edge styling
+    151 +
+    152 +- `1` maps to green.
+    153 +- `0.5` maps to yellow.
+    154 +- `-1` maps to red.
+    155 +- Edge animation should be subtle and mostly reserved for hover/selecti
+         on.
+    156 +
+    157 +### UI chrome
+    158 +
+    159 +- Floating translucent panels.
+    160 +- Minimal persistent controls.
+    161 +- Smooth transitions for hover, zoom, drag, and selection.
+    162 +
+    163 +## State Management
+    164 +
+    165 +Use a top-level client store. `Zustand` is the recommended choice.
+    166 +
+    167 +### Why Zustand
+    168 +
+    169 +- Keeps graph mutations, selection, filters, and persistence logic cent
+         ralized.
+    170 +- Avoids prop-drilling across graph canvas, forms, and inspector.
+    171 +- Easier to maintain than a deeply nested context/reducer setup for thi
+         s interaction-heavy app.
+    172 +
+    173 +### State responsibilities
+    174 +
+    175 +- Graph document
+    176 +- Selected node/edge
+    177 +- Search query
+    178 +- Active filters
+    179 +- UI panel visibility
+    180 +- Autosave status
+    181 +
+    182 +## Persistence and Import/Export
+    183 +
+    184 +Start with localStorage persistence.
+    185 +
+    186 +### Persistence behavior
+    187 +
+    188 +- Seed initial sample data on first load.
+    189 +- Debounce autosave writes.
+    190 +- Hydrate from localStorage on load.
+    191 +- Store schema version for future migration support.
+    192 +
+    193 +### Import/export
+    194 +
+    195 +- Export current graph as JSON.
+    196 +- Import a JSON file into the current schema.
+    197 +- Validate document shape and version before accepting import.
+    198 +- Show a clear error if the file is malformed.
+    199 +
+    200 +## Validation and Guardrails
+    201 +
+    202 +- Root node cannot be deleted.
+    203 +- Root node always exists.
+    204 +- Self-edges are disallowed.
+    205 +- Duplicate directed edges with the same source and target are disallow
+         ed.
+    206 +- Student-specific required fields must be enforced.
+    207 +- Non-student-specific required fields must be enforced.
+    208 +- Corrupted localStorage should fall back to seeded sample data with a
+         visible notice.
+    209 +
+    210 +## Suggested Component Structure
+    211 +
+    212 +- `AppShell`
+    213 +- `GraphCanvas`
+    214 +- `InspectorPanel`
+    215 +- `PersonForm`
+    216 +- `ConnectionForm`
+    217 +- `SearchFilterBar`
+    218 +- `Legend`
+    219 +- `sampleData`
+    220 +- `storage`
+    221 +- `types`
+    222 +- `graphMutations`
+    223 +
+    224 +## Sample Data Requirements
+    225 +
+    226 +Provide a sensible seeded graph including:
+    227 +
+    228 +- The root node representing the owner.
+    229 +- Several student nodes.
+    230 +- Several non-student nodes.
+    231 +- A mix of positive, neutral, and negative directed relationships.
+    232 +- Enough variation to demonstrate clustering, inspector details, filter
+         s, and legend behavior.
+    233 +
+    234 +## Testing Strategy
+    235 +
+    236 +Prioritize tests for logic-heavy areas.
+    237 +
+    238 +### Unit/integration coverage
+
+
+────────────────────────────────────────────────────────────────────────────────
+
+• The design doc is in the target repo. I’m committing it now as the initial
+  repository commit so the approved design is tracked before any implementation
+  work starts.
+
+• Ran git -C /Users/andreali/Desktop/aww status --short --branch
+  └ ## No commits yet on main...origin/main [gone]
+    ?? docs/
+
+✔ You approved codex to run git -C /Users/andreali/Desktop/aww add docs/
+  plans/2026-03-15-relationship-vec... this time
+
+• Ran git -C /Users/andreali/Desktop/aww add docs/
+  │ plans/2026-03-15-relationship-vector-map-design.md && git -C /Users/
+  │ andreali/Desktop/aww commit -m "Add relationship vector map design doc"
+  └ [main (root-commit) c1b63d0] Add relationship vector map design doc
+     Committer: AndreaLi <andreali@bings-MacBook-Air.local>
+    … +12 lines
+     1 file changed, 260 insertions(+)
+     create mode 100644 docs/plans/2026-03-15-relationship-vector-map-design.md
+
+────────────────────────────────────────────────────────────────────────────────
+
+• The approved design is now committed in the target repo at 2026-03-15-
+  relationship-vector-map-design.md. The commit is c1b63d0 in /Users/andreali/
+  Desktop/aww.
+
+  One limitation remains: the writing-plans skill required by the brainstorming
+  workflow is not installed in this session, so I can’t invoke it directly. If
+  you want, I can do the next step manually and write the implementation plan in
+  this repo, then start building the app after that.
+
+Token usage: total=119,154 input=108,710 (+ 625,408 cached) output=10,444
+(reasoning 1,207)
+To continue this session, run codex resume 019cf52b-b9d8-7e02-a99f-076fa202e16d
+
+╭───────────────────────────────────────╮
+│ >_ OpenAI Codex (v0.112.0)            │
+│                                       │
+│ model:     gpt-5.4   /model to change │
+│ directory: ~                          │
+╰───────────────────────────────────────╯
+
+  Tip: Type / to open the command popup; Tab autocompletes slash commands.
+
+
+› use the .md in aww on desktop to build the website
+
+
+• I’m using brainstorming first to extract the site requirements from the aww
+  markdown, then frontend-design to implement the website in the existing
+  workspace.
+
+• Explored
+  └ Read SKILL.md
+    List Desktop
+    Search *aww* in Desktop
+
+────────────────────────────────────────────────────────────────────────────────
+
+• I found the aww project on your Desktop. Next I’m reading its current files
+  and the markdown brief so I can turn that into a concrete site design before
+  touching implementation.
+
+• Ran git -C /Users/andreali/Desktop/aww log --oneline -5
+  └ c1b63d0 Add relationship vector map design doc
+
+• Ran git -C /Users/andreali/Desktop/aww status --short
+  └ ?? .DS_Store
+
+✔ You approved codex to run find /Users/andreali/Desktop/aww -maxdepth 2 -type f
+  | sort this time
+
+• Explored
+  └ List aww
+
+────────────────────────────────────────────────────────────────────────────────
+
+• The repo is almost empty apart from git metadata, so I’m checking the
+  directory listing directly to find the markdown brief you referenced.
+
+• Explored
+  └ List aww
+
+• Ran git -C /Users/andreali/Desktop/aww show --stat --name-only --oneline HEAD
+  └ c1b63d0 Add relationship vector map design doc
+    docs/plans/2026-03-15-relationship-vector-map-design.md
+
+✔ You approved codex to run find /Users/andreali/Desktop/aww -type f \( -iname
+  '*.md' -o -iname '*.markdo... this time
+
+• Explored
+  └ Search *.md in aww
+    Read 2026-03-15-relationship-vector-map-design.md
+
+────────────────────────────────────────────────────────────────────────────────
+
+• I found the brief in docs/plans/2026-03-15-relationship-vector-map-design.md.
+  Before I implement, one constraint matters: should I build this as a
+  standalone React app directly inside /Users/andreali/Desktop/aww, or do you
+  want it added into an existing stack/template you already use?
+
+
+› react app
+
+
+• I’m treating this as a new standalone React app in /Users/andreali/Desktop/
+  aww. Next I’m narrowing the implementation shape so I can lock the design and
+  then build against it cleanly.
+
+• For a standalone React app here, I’d use one of these approaches:
+
+  1. Vite + React + TypeScript + Sigma.js + graphology
+     Best fit for the brief. Fast setup, clean dev experience, and Sigma is
+     aligned with the exploratory map feel.
+  2. Vite + React + TypeScript + Cytoscape.js
+     Also viable, but more likely to feel like a graph tool unless the shell is
+     heavily styled around it.
+  3. Vite + React + TypeScript + React Flow
+     Easier CRUD UI, weaker fit for the “living constellation” interaction model
+     in the design doc.
+
+  I recommend option 1. Design-wise, I’d build a single-page app with a full-
+  screen graph canvas, a floating top control bar, a persistent right inspector
+  on desktop, a drawer inspector on mobile, local JSON persistence, and seeded
+  relationship data. The visual direction would stay dark, atmospheric, and
+  spatial rather than dashboard-like, with a clear root node, colored weighted
+  edges, and compact overlay forms for add/edit flows.
+
+  If that direction is right, reply approve and I’ll implement it.
+
+
+› 1
+
+
+• Option 1 is the right base. I’m locking the design to that stack now and need
+  explicit approval on the implementation shape before I start generating the
+  app.
+
+• Design for approval: a standalone Vite + React + TypeScript app in /Users/
+  andreali/Desktop/aww, using Sigma.js + graphology for the graph, Zustand for
+  app state, localStorage-backed JSON persistence, seeded sample data, a
+  floating top control bar, a persistent desktop inspector, a mobile drawer
+  inspector, and overlay forms for adding/editing people and connections. The UI
+  direction will be dark, atmospheric, and map-like, with a clearly emphasized
+  root node, color-coded relationship edges, search/filter controls, and import/
+  export support.
+
+  Reply approve and I’ll build it.
+
+
+› approve
+
+
+• Updated Plan
+  └ Approved design. I’m scaffolding the React app structure manually, then
+    wiring the graph experience, state/persistence, and validation so the repo
+    is runnable as a standalone Vite app.
+    □ Inspect available tooling and current repo contents
+    □ Scaffold Vite-style React/TypeScript app structure and config
+    □ Implement graph data model, store, persistence, and seeded sample data
+    □ Build atmospheric UI shell, forms, inspector, and responsive behavior
+    □ Verify with available checks and summarize any gaps
+
+✔ You approved codex to run node -v this time
+
+• Ran node -v
+  └ v22.21.0
+
+✔ You approved codex to run find /Users/andreali/Desktop/aww -maxdepth 3 -type f
+  | sort this time
+
+✔ You approved codex to run npm -v this time
+
+• Explored
+  └ List aww
+
+• Ran npm -v
+  └ 10.9.4
+
+────────────────────────────────────────────────────────────────────────────────
+
+• The repo has no app yet, and the toolchain is available locally. I’m creating
+  the app from scratch with a Vite-style structure and keeping dependencies
+  explicit in package.json so the project is installable and runnable in place.
+
+• I’ve got the implementation shape. Next I’m writing the actual app files:
+  config, typed data/store layers, then the graph shell and responsive
+  inspector/forms.
+
+
+• Edited 22 files (+2397 -0)
+  └ Desktop/aww/index.html (+16 -0)
+     1 +<!doctype html>
+     2 +<html lang="en">
+     3 +  <head>
+     4 +    <meta charset="UTF-8" />
+     5 +    <meta name="viewport" content="width=device-width, initial-scale=1.0
+        " />
+     6 +    <title>AWW Relationship Map</title>
+     7 +    <meta
+     8 +      name="description"
+     9 +      content="An exploratory relationship vector map with atmospheric g
+        raph navigation."
+    10 +    />
+    11 +  </head>
+    12 +  <body>
+    13 +    <div id="root"></div>
+    14 +    <script type="module" src="/src/main.tsx"></script>
+    15 +  </body>
+    16 +  </html>
+
+  └ Desktop/aww/package.json (+26 -0)
+     1 +{
+     2 +  "name": "aww-relationship-map",
+     3 +  "private": true,
+     4 +  "version": "0.1.0",
+     5 +  "type": "module",
+     6 +  "scripts": {
+     7 +    "dev": "vite",
+     8 +    "build": "tsc -b && vite build",
+     9 +    "preview": "vite preview"
+    10 +  },
+    11 +  "dependencies": {
+    12 +    "graphology": "^0.26.0",
+    13 +    "graphology-layout-forceatlas2": "^0.10.1",
+    14 +    "react": "^18.3.1",
+    15 +    "react-dom": "^18.3.1",
+    16 +    "sigma": "^3.0.0-beta.24",
+    17 +    "zustand": "^4.5.4"
+    18 +  },
+    19 +  "devDependencies": {
+    20 +    "@types/react": "^18.3.3",
+    21 +    "@types/react-dom": "^18.3.0",
+    22 +    "@vitejs/plugin-react": "^4.3.1",
+    23 +    "typescript": "^5.5.4",
+    24 +    "vite": "^5.3.4"
+    25 +  }
+    26 +}
+
+  └ Desktop/aww/src/App.tsx (+77 -0)
+     1 +import { useEffect, useState } from "react";
+     2 +import { GraphCanvas } from "./components/GraphCanvas";
+     3 +import { InspectorPanel } from "./components/InspectorPanel";
+     4 +import { Legend } from "./components/Legend";
+     5 +import { SearchFilterBar } from "./components/SearchFilterBar";
+     6 +import { useGraphStore } from "./store/useGraphStore";
+     7 +
+     8 +function MobileInspectorToggle(): JSX.Element {
+     9 +  const [open, setOpen] = useState(false);
+    10 +  const selectedNodeId = useGraphStore((state) => state.selectedNodeId);
+    11 +  const selectedEdgeId = useGraphStore((state) => state.selectedEdgeId);
+    12 +
+    13 +  useEffect(() => {
+    14 +    if (selectedNodeId || selectedEdgeId) {
+    15 +      setOpen(true);
+    16 +    }
+    17 +  }, [selectedEdgeId, selectedNodeId]);
+    18 +
+    19 +  return (
+    20 +    <>
+    21 +      <button
+    22 +        type="button"
+    23 +        className="mobile-inspector-toggle"
+    24 +        onClick={() => setOpen((current) => !current)}
+    25 +      >
+    26 +        {open ? "Hide details" : "Show details"}
+    27 +      </button>
+    28 +      <div className={`mobile-drawer ${open ? "mobile-drawer--open" : ""
+        }`}>
+    29 +        <InspectorPanel />
+    30 +      </div>
+    31 +    </>
+    32 +  );
+    33 +}
+    34 +
+    35 +export default function App(): JSX.Element {
+    36 +  const initialize = useGraphStore((state) => state.initialize);
+    37 +  const notice = useGraphStore((state) => state.notice);
+    38 +  const clearNotice = useGraphStore((state) => state.clearNotice);
+    39 +
+    40 +  useEffect(() => {
+    41 +    initialize();
+    42 +  }, [initialize]);
+    43 +
+    44 +  return (
+    45 +    <div className="app-shell">
+    46 +      <div className="background">
+    47 +        <div className="background__mesh background__mesh--one" />
+    48 +        <div className="background__mesh background__mesh--two" />
+    49 +        <div className="background__grain" />
+    50 +      </div>
+    51 +
+    52 +      <SearchFilterBar />
+    53 +
+    54 +      {notice ? (
+    55 +        <div className="notice glass">
+    56 +          <p>{notice}</p>
+    57 +          <button type="button" className="icon-button" onClick={clearNo
+        tice}>
+    58 +            Dismiss
+    59 +          </button>
+    60 +        </div>
+    61 +      ) : null}
+    62 +
+    63 +      <main className="workspace">
+    64 +        <section className="map-stage glass">
+    65 +          <GraphCanvas />
+    66 +          <Legend />
+    67 +        </section>
+    68 +
+    69 +        <aside className="desktop-inspector">
+    70 +          <InspectorPanel />
+    71 +        </aside>
+    72 +      </main>
+    73 +
+    74 +      <MobileInspectorToggle />
+    75 +    </div>
+    76 +  );
+    77 +}
+
+  └ Desktop/aww/src/components/ConnectionForm.tsx (+101 -0)
+      1 +import { useState } from "react";
+      2 +import { useGraphStore } from "../store/useGraphStore";
+      3 +import type { ConnectionDraft } from "../types";
+      4 +
+      5 +interface ConnectionFormProps {
+      6 +  draft: ConnectionDraft;
+      7 +}
+      8 +
+      9 +export function ConnectionForm({ draft }: ConnectionFormProps): JSX.Ele
+         ment {
+     10 +  const { nodes, saveConnection, closePanel } = useGraphStore((state) =
+         > ({
+     11 +    nodes: state.document.nodes,
+     12 +    saveConnection: state.saveConnection,
+     13 +    closePanel: state.closePanel,
+     14 +  }));
+     15 +  const [localDraft, setLocalDraft] = useState<ConnectionDraft>(draft);
+     16 +  const [error, setError] = useState<string | null>(null);
+     17 +
+     18 +  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+     19 +    event.preventDefault();
+     20 +    const result = saveConnection(localDraft);
+     21 +    if (!result.ok) {
+     22 +      setError(result.message ?? "Could not save relationship.");
+     23 +      return;
+     24 +    }
+     25 +    setError(null);
+     26 +  };
+     27 +
+     28 +  return (
+     29 +    <form className="editor" onSubmit={handleSubmit}>
+     30 +      <div className="editor__header">
+     31 +        <div>
+     32 +          <span className="eyebrow">
+     33 +            {localDraft.id ? "Edit relationship" : "Add relationship"}
+     34 +          </span>
+     35 +          <h3>Directed signal</h3>
+     36 +        </div>
+     37 +        <button type="button" className="icon-button" onClick={closePan
+         el}>
+     38 +          Close
+     39 +        </button>
+     40 +      </div>
+     41 +
+     42 +      <div className="form-grid">
+     43 +        <label className="field">
+     44 +          <span>Source</span>
+     45 +          <select
+     46 +            value={localDraft.source}
+     47 +            onChange={(event) =>
+     48 +              setLocalDraft((current) => ({ ...current, source: event.t
+         arget.value }))
+     49 +            }
+     50 +          >
+     51 +            {nodes.map((node) => (
+     52 +              <option key={node.id} value={node.id}>
+     53 +                {node.name}
+     54 +              </option>
+     55 +            ))}
+     56 +          </select>
+     57 +        </label>
+     58 +        <label className="field">
+     59 +          <span>Target</span>
+     60 +          <select
+     61 +            value={localDraft.target}
+     62 +            onChange={(event) =>
+     63 +              setLocalDraft((current) => ({ ...current, target: event.t
+         arget.value }))
+     64 +            }
+     65 +          >
+     66 +            <option value="">Select one</option>
+     67 +            {nodes.map((node) => (
+     68 +              <option key={node.id} value={node.id}>
+     69 +                {node.name}
+     70 +              </option>
+     71 +            ))}
+     72 +          </select>
+     73 +        </label>
+     74 +        <label className="field">
+     75 +          <span>Weight</span>
+     76 +          <select
+     77 +            value={localDraft.weight}
+     78 +            onChange={(event) =>
+     79 +              setLocalDraft((current) => ({
+     80 +                ...current,
+     81 +                weight: Number(event.target.value) as ConnectionDraft["
+         weight"],
+     82 +              }))
+     83 +            }
+     84 +          >
+     85 +            <option value={1}>Strong alignment</option>
+     86 +            <option value={0.5}>Neutral / mixed</option>
+     87 +            <option value={-1}>Friction</option>
+     88 +          </select>
+     89 +        </label>
+     90 +      </div>
+     91 +
+     92 +      {error ? <p className="form-error">{error}</p> : null}
+     93 +
+     94 +      <div className="button-row">
+     95 +        <button type="submit" className="button">
+     96 +          Save relationship
+     97 +        </button>
+     98 +      </div>
+     99 +    </form>
+    100 +  );
+    101 +}
+
+  └ Desktop/aww/src/components/GraphCanvas.tsx (+251 -0)
+      1 +import { useEffect, useMemo, useRef } from "react";
+      2 +import Graph from "graphology";
+      3 +import forceAtlas2 from "graphology-layout-forceatlas2";
+      4 +import Sigma from "sigma";
+      5 +import { EDGE_COLORS, ROOT_NODE_ID } from "../lib/constants";
+      6 +import { useGraphStore } from "../store/useGraphStore";
+      7 +import type { FilterState, GraphDocument, PersonNode } from "../types";
+      8 +
+      9 +const NODE_BASE_COLOR = "#8da0ff";
+     10 +const ROOT_COLOR = "#f4fbff";
+     11 +
+     12 +function matchesFilters(node: PersonNode, filters: FilterState, searchQ
+         uery: string): boolean {
+     13 +  const matchesType = filters.type === "all" || node.type === filters.t
+         ype;
+     14 +  const matchesInterest =
+     15 +    !filters.interest || node.interests.includes(filters.interest);
+     16 +  const query = searchQuery.trim().toLowerCase();
+     17 +  const matchesSearch =
+     18 +    !query ||
+     19 +    node.name.toLowerCase().includes(query) ||
+     20 +    node.background.toLowerCase().includes(query);
+     21 +  return matchesType && matchesInterest && matchesSearch;
+     22 +}
+     23 +
+     24 +function buildGraph(document: GraphDocument): Graph {
+     25 +  const graph = new Graph({ multi: false, type: "directed" });
+     26 +
+     27 +  document.nodes.forEach((node, index) => {
+     28 +    const angle = (index / Math.max(document.nodes.length, 1)) * Math.P
+         I * 2;
+     29 +    graph.addNode(node.id, {
+     30 +      label: node.name,
+     31 +      x: node.position?.x ?? (node.isRoot ? 0 : Math.cos(angle) * (2 +
+         index * 0.15)),
+     32 +      y: node.position?.y ?? (node.isRoot ? 0 : Math.sin(angle) * (2 +
+         index * 0.15)),
+     33 +      size: node.isRoot ? 18 : 9,
+     34 +      color: node.isRoot ? ROOT_COLOR : NODE_BASE_COLOR,
+     35 +      type: "circle",
+     36 +      zIndex: node.isRoot ? 6 : 3,
+     37 +    });
+     38 +  });
+     39 +
+     40 +  const missingLayout = document.nodes.some((node) => !node.position);
+     41 +  if (missingLayout && document.nodes.length > 2) {
+     42 +    forceAtlas2.assign(graph, {
+     43 +      iterations: 180,
+     44 +      settings: {
+     45 +        ...forceAtlas2.inferSettings(graph),
+     46 +        gravity: 0.08,
+     47 +        scalingRatio: 8,
+     48 +        strongGravityMode: true,
+     49 +        slowDown: 2,
+     50 +      },
+     51 +    });
+     52 +  }
+     53 +
+     54 +  graph.setNodeAttribute(ROOT_NODE_ID, "x", 0);
+     55 +  graph.setNodeAttribute(ROOT_NODE_ID, "y", 0);
+     56 +
+     57 +  document.edges.forEach((edge) => {
+     58 +    if (!graph.hasNode(edge.source) || !graph.hasNode(edge.target)) {
+     59 +      return;
+     60 +    }
+     61 +    graph.addEdgeWithKey(edge.id, edge.source, edge.target, {
+     62 +      size: edge.weight === 1 ? 2.8 : edge.weight === 0.5 ? 1.9 : 1.6,
+     63 +      color: EDGE_COLORS[edge.weight],
+     64 +      label: `${edge.weight}`,
+     65 +      type: "arrow",
+     66 +    });
+     67 +  });
+     68 +
+     69 +  return graph;
+     70 +}
+     71 +
+     72 +export function GraphCanvas(): JSX.Element {
+     73 +  const containerRef = useRef<HTMLDivElement | null>(null);
+     74 +  const sigmaRef = useRef<Sigma | null>(null);
+     75 +  const graphRef = useRef<Graph | null>(null);
+     76 +
+     77 +  const {
+     78 +    document,
+     79 +    searchQuery,
+     80 +    filters,
+     81 +    selectedNodeId,
+     82 +    selectedEdgeId,
+     83 +    hoveredNodeId,
+     84 +    selectNode,
+     85 +    selectEdge,
+     86 +    setHoveredNodeId,
+     87 +  } = useGraphStore((state) => ({
+     88 +    document: state.document,
+     89 +    searchQuery: state.searchQuery,
+     90 +    filters: state.filters,
+     91 +    selectedNodeId: state.selectedNodeId,
+     92 +    selectedEdgeId: state.selectedEdgeId,
+     93 +    hoveredNodeId: state.hoveredNodeId,
+     94 +    selectNode: state.selectNode,
+     95 +    selectEdge: state.selectEdge,
+     96 +    setHoveredNodeId: state.setHoveredNodeId,
+     97 +  }));
+     98 +
+     99 +  const matchingNodeIds = useMemo(
+    100 +    () =>
+    101 +      new Set(
+    102 +        document.nodes
+    103 +          .filter((node) => matchesFilters(node, filters, searchQuery))
+    104 +          .map((node) => node.id),
+    105 +      ),
+    106 +    [document.nodes, filters, searchQuery],
+    107 +  );
+    108 +
+    109 +  useEffect(() => {
+    110 +    if (!containerRef.current || sigmaRef.current) return;
+    111 +
+    112 +    const graph = buildGraph(document);
+    113 +    const renderer = new Sigma(graph, containerRef.current, {
+    114 +      renderEdgeLabels: false,
+    115 +      defaultEdgeType: "arrow",
+    116 +      allowInvalidContainer: true,
+    117 +      minCameraRatio: 0.08,
+    118 +      maxCameraRatio: 2.5,
+    119 +      labelDensity: 0.05,
+    120 +      labelGridCellSize: 120,
+    121 +      labelRenderedSizeThreshold: 8,
+    122 +      zIndex: true,
+    123 +      defaultDrawNodeLabel: (context, data, settings) => {
+    124 +        context.font = `500 12px ${settings.labelFont}`;
+    125 +        context.fillStyle = "rgba(234, 239, 255, 0.86)";
+    126 +        context.fillText(data.label, data.x + data.size + 5, data.y + 4
+         );
+    127 +      },
+    128 +    });
+    129 +
+    130 +    renderer.on("clickNode", ({ node }) => selectNode(node));
+    131 +    renderer.on("clickEdge", ({ edge }) => selectEdge(edge));
+    132 +    renderer.on("clickStage", () => {
+    133 +      selectNode(null);
+    134 +      selectEdge(null);
+    135 +    });
+    136 +    renderer.on("enterNode", ({ node }) => setHoveredNodeId(node));
+    137 +    renderer.on("leaveNode", () => setHoveredNodeId(null));
+    138 +
+    139 +    sigmaRef.current = renderer;
+    140 +    graphRef.current = graph;
+    141 +
+    142 +    return () => {
+    143 +      renderer.kill();
+    144 +      sigmaRef.current = null;
+    145 +      graphRef.current = null;
+    146 +    };
+    147 +  }, [document, selectEdge, selectNode, setHoveredNodeId]);
+    148 +
+    149 +  useEffect(() => {
+    150 +    const renderer = sigmaRef.current;
+    151 +    if (!renderer || !containerRef.current) return;
+    152 +
+    153 +    const graph = buildGraph(document);
+    154 +    renderer.setGraph(graph);
+    155 +    graphRef.current = graph;
+    156 +  }, [document]);
+    157 +
+    158 +  useEffect(() => {
+    159 +    const renderer = sigmaRef.current;
+    160 +    const graph = graphRef.current;
+    161 +    if (!renderer || !graph) return;
+    162 +
+    163 +    const relatedNodes = new Set<string>();
+    164 +    const relatedEdges = new Set<string>();
+    165 +    const focalNodeId =
+    166 +      hoveredNodeId ??
+    167 +      selectedNodeId ??
+    168 +      (selectedEdgeId ? graph.extremities(selectedEdgeId)[0] : null);
+    169 +
+    170 +    if (focalNodeId && graph.hasNode(focalNodeId)) {
+    171 +      relatedNodes.add(focalNodeId);
+    172 +      graph.forEachNeighbor(focalNodeId, (neighbor) => relatedNodes.add
+         (neighbor));
+    173 +      graph.forEachEdge(focalNodeId, (edge) => relatedEdges.add(edge));
+    174 +    }
+    175 +
+    176 +    if (selectedEdgeId && graph.hasEdge(selectedEdgeId)) {
+    177 +      const [source, target] = graph.extremities(selectedEdgeId);
+    178 +      relatedNodes.add(source);
+    179 +      relatedNodes.add(target);
+    180 +      relatedEdges.add(selectedEdgeId);
+    181 +    }
+    182 +
+    183 +    renderer.setSetting("nodeReducer", (node, data) => {
+    184 +      const isMatch = matchingNodeIds.has(node);
+    185 +      const isFocused =
+    186 +        node === selectedNodeId ||
+    187 +        node === hoveredNodeId ||
+    188 +        relatedNodes.has(node) ||
+    189 +        node === ROOT_NODE_ID;
+    190 +
+    191 +      return {
+    192 +        ...data,
+    193 +        color:
+    194 +          node === ROOT_NODE_ID
+    195 +            ? ROOT_COLOR
+    196 +            : isMatch
+    197 +              ? data.color
+    198 +              : "rgba(89, 101, 150, 0.18)",
+    199 +        size: node === selectedNodeId ? data.size * 1.35 : data.size,
+    200 +        forceLabel:
+    201 +          node === ROOT_NODE_ID ||
+    202 +          node === selectedNodeId ||
+    203 +          (renderer.getCamera().ratio < 0.55 && isFocused),
+    204 +        label: isMatch || isFocused ? data.label : "",
+    205 +        highlighted: isFocused,
+    206 +        zIndex: isFocused ? 9 : data.zIndex,
+    207 +      };
+    208 +    });
+    209 +
+    210 +    renderer.setSetting("edgeReducer", (edge, data) => {
+    211 +      const isVisible =
+    212 +        relatedEdges.size === 0 || relatedEdges.has(edge) || edge === s
+         electedEdgeId;
+    213 +      const [source, target] = graph.extremities(edge);
+    214 +      const sourceMatch = matchingNodeIds.has(source);
+    215 +      const targetMatch = matchingNodeIds.has(target);
+    216 +
+    217 +      return {
+    218 +        ...data,
+    219 +        color:
+    220 +          isVisible && sourceMatch && targetMatch ? data.color : "rgba(
+         110, 119, 152, 0.14)",
+    221 +        hidden: filters.weight !== "all" && data.label !== `${filters.w
+         eight}`,
+    222 +        size: edge === selectedEdgeId ? data.size * 1.4 : data.size,
+    223 +      };
+    224 +    });
+    225 +
+    226 +    renderer.refresh();
+    227 +  }, [filters.weight, hoveredNodeId, matchingNodeIds, selectedEdgeId, s
+         electedNodeId]);
+    228 +
+    229 +  useEffect(() => {
+    230 +    const renderer = sigmaRef.current;
+    231 +    const graph = graphRef.current;
+    232 +    if (!renderer || !graph || !selectedNodeId || !graph.hasNode(select
+         edNodeId)) return;
+    233 +    const camera = renderer.getCamera();
+    234 +    camera.animate(graph.getNodeAttributes(selectedNodeId), {
+    235 +      duration: 500,
+    236 +      factor: 0.8,
+    237 +    });
+    238 +  }, [selectedNodeId]);
+    239 +
+    240 +  useEffect(() => {
+    241 +    if (searchQuery.trim().length < 2) return;
+    242 +    const match = document.nodes.find((node) =>
+    243 +      node.name.toLowerCase().includes(searchQuery.trim().toLowerCase()
+         ),
+    244 +    );
+    245 +    if (match) {
+    246 +      selectNode(match.id);
+    247 +    }
+    248 +  }, [document.nodes, searchQuery, selectNode]);
+    249 +
+    250 +  return <div ref={containerRef} className="graph-canvas" />;
+    251 +}
+
+  └ Desktop/aww/src/components/InspectorPanel.tsx (+231 -0)
+      1 +import { EDGE_COLORS, EDGE_LABELS } from "../lib/constants";
+      2 +import { toConnectionDraft, toPersonDraft } from "../lib/utils";
+      3 +import { useGraphStore } from "../store/useGraphStore";
+      4 +import { ConnectionForm } from "./ConnectionForm";
+      5 +import { PersonForm } from "./PersonForm";
+      6 +
+      7 +export function InspectorPanel(): JSX.Element {
+      8 +  const {
+      9 +    nodes,
+     10 +    edges,
+     11 +    selectedNodeId,
+     12 +    selectedEdgeId,
+     13 +    panelMode,
+     14 +    panelSeed,
+     15 +    openPersonPanel,
+     16 +    openConnectionPanel,
+     17 +    deleteSelectedNode,
+     18 +    deleteSelectedEdge,
+     19 +  } = useGraphStore((state) => ({
+     20 +    nodes: state.document.nodes,
+     21 +    edges: state.document.edges,
+     22 +    selectedNodeId: state.selectedNodeId,
+     23 +    selectedEdgeId: state.selectedEdgeId,
+     24 +    panelMode: state.panelMode,
+     25 +    panelSeed: state.panelSeed,
+     26 +    openPersonPanel: state.openPersonPanel,
+     27 +    openConnectionPanel: state.openConnectionPanel,
+     28 +    deleteSelectedNode: state.deleteSelectedNode,
+     29 +    deleteSelectedEdge: state.deleteSelectedEdge,
+     30 +  }));
+     31 +
+     32 +  if (panelMode === "person" && panelSeed && "name" in panelSeed) {
+     33 +    return (
+     34 +      <section className="inspector glass">
+     35 +        <PersonForm draft={panelSeed} />
+     36 +      </section>
+     37 +    );
+     38 +  }
+     39 +
+     40 +  if (panelMode === "connection" && panelSeed && "source" in panelSeed)
+          {
+     41 +    return (
+     42 +      <section className="inspector glass">
+     43 +        <ConnectionForm draft={panelSeed} />
+     44 +      </section>
+     45 +    );
+     46 +  }
+     47 +
+     48 +  const selectedNode = nodes.find((node) => node.id === selectedNodeId)
+          ?? null;
+     49 +  const selectedEdge = edges.find((edge) => edge.id === selectedEdgeId)
+          ?? null;
+     50 +
+     51 +  if (selectedNode) {
+     52 +    const linkedEdges = edges.filter(
+     53 +      (edge) => edge.source === selectedNode.id || edge.target === sele
+         ctedNode.id,
+     54 +    );
+     55 +
+     56 +    return (
+     57 +      <section className="inspector glass">
+     58 +        <div className="inspector__section">
+     59 +          <span className="eyebrow">{selectedNode.isRoot ? "Root node"
+         : selectedNode.type}</span>
+     60 +          <h2>{selectedNode.name}</h2>
+     61 +          <p>{selectedNode.background}</p>
+     62 +        </div>
+     63 +
+     64 +        <div className="inspector__section">
+     65 +          <h3>Profile</h3>
+     66 +          <dl className="facts">
+     67 +            <div>
+     68 +              <dt>Age</dt>
+     69 +              <dd>{selectedNode.age}</dd>
+     70 +            </div>
+     71 +            {selectedNode.type === "student" && selectedNode.studentInf
+         o ? (
+     72 +              <>
+     73 +                <div>
+     74 +                  <dt>University</dt>
+     75 +                  <dd>{selectedNode.studentInfo.university}</dd>
+     76 +                </div>
+     77 +                <div>
+     78 +                  <dt>Major</dt>
+     79 +                  <dd>{selectedNode.studentInfo.major}</dd>
+     80 +                </div>
+     81 +                <div>
+     82 +                  <dt>Year</dt>
+     83 +                  <dd>{selectedNode.studentInfo.year}</dd>
+     84 +                </div>
+     85 +              </>
+     86 +            ) : null}
+     87 +            {selectedNode.type === "nonStudent" && selectedNode.nonStud
+         entInfo ? (
+     88 +              <>
+     89 +                <div>
+     90 +                  <dt>Company</dt>
+     91 +                  <dd>{selectedNode.nonStudentInfo.company}</dd>
+     92 +                </div>
+     93 +                <div>
+     94 +                  <dt>Role</dt>
+     95 +                  <dd>{selectedNode.nonStudentInfo.currentPosition}</dd
+         >
+     96 +                </div>
+     97 +              </>
+     98 +            ) : null}
+     99 +          </dl>
+    100 +        </div>
+    101 +
+    102 +        <div className="inspector__section">
+    103 +          <h3>Interests</h3>
+    104 +          <div className="chip-list">
+    105 +            {selectedNode.interests.map((interest) => (
+    106 +              <span key={interest} className="chip">
+    107 +                {interest}
+    108 +              </span>
+    109 +            ))}
+    110 +          </div>
+    111 +        </div>
+    112 +
+    113 +        {selectedNode.startupsBuilt.length > 0 ? (
+    114 +          <div className="inspector__section">
+    115 +            <h3>Startups built</h3>
+    116 +            <div className="chip-list">
+    117 +              {selectedNode.startupsBuilt.map((startup) => (
+    118 +                <span key={startup} className="chip chip--accent">
+    119 +                  {startup}
+    120 +                </span>
+    121 +              ))}
+    122 +            </div>
+    123 +          </div>
+    124 +        ) : null}
+    125 +
+    126 +        <div className="inspector__section">
+    127 +          <h3>Connections</h3>
+    128 +          <div className="signal-list">
+    129 +            {linkedEdges.map((edge) => (
+    130 +              <button
+    131 +                type="button"
+    132 +                key={edge.id}
+    133 +                className="signal-list__item"
+    134 +                onClick={() => openConnectionPanel(edge.id)}
+    135 +              >
+    136 +                <span
+    137 +                  className="legend__swatch"
+    138 +                  style={{ backgroundColor: EDGE_COLORS[edge.weight] }}
+    139 +                />
+    140 +                <span>
+    141 +                  {nodes.find((node) => node.id === edge.source)?.name}
+          →{" "}
+    142 +                  {nodes.find((node) => node.id === edge.target)?.name}
+    143 +                </span>
+    144 +              </button>
+    145 +            ))}
+    146 +          </div>
+    147 +        </div>
+    148 +
+    149 +        <div className="button-row">
+    150 +          <button
+    151 +            type="button"
+    152 +            className="button"
+    153 +            onClick={() => openPersonPanel(selectedNode.id)}
+    154 +          >
+    155 +            Edit person
+    156 +          </button>
+    157 +          {!selectedNode.isRoot ? (
+    158 +            <button
+    159 +              type="button"
+    160 +              className="button button--danger"
+    161 +              onClick={() => {
+    162 +                const result = deleteSelectedNode();
+    163 +                if (!result.ok) window.alert(result.message);
+    164 +              }}
+    165 +            >
+    166 +              Delete person
+    167 +            </button>
+    168 +          ) : null}
+    169 +        </div>
+    170 +      </section>
+    171 +    );
+    172 +  }
+    173 +
+    174 +  if (selectedEdge) {
+    175 +    const source = nodes.find((node) => node.id === selectedEdge.source
+         );
+    176 +    const target = nodes.find((node) => node.id === selectedEdge.target
+         );
+    177 +    return (
+    178 +      <section className="inspector glass">
+    179 +        <div className="inspector__section">
+    180 +          <span className="eyebrow">Relationship</span>
+    181 +          <h2>
+    182 +            {source?.name} → {target?.name}
+    183 +          </h2>
+    184 +          <p>
+    185 +            Weight <strong>{selectedEdge.weight}</strong> means{" "}
+    186 +            {EDGE_LABELS[selectedEdge.weight].toLowerCase()}.
+    187 +          </p>
+    188 +        </div>
+    189 +        <div className="button-row">
+    190 +          <button
+    191 +            type="button"
+    192 +            className="button"
+    193 +            onClick={() => openConnectionPanel(selectedEdge.id)}
+    194 +          >
+    195 +            Edit relationship
+    196 +          </button>
+    197 +          <button
+    198 +            type="button"
+    199 +            className="button button--danger"
+    200 +            onClick={() => {
+    201 +              const result = deleteSelectedEdge();
+    202 +              if (!result.ok) window.alert(result.message);
+    203 +            }}
+    204 +          >
+    205 +            Delete relationship
+    206 +          </button>
+    207 +        </div>
+    208 +      </section>
+    209 +    );
+    210 +  }
+    211 +
+    212 +  return (
+    213 +    <section className="inspector glass inspector--empty">
+    214 +      <span className="eyebrow">Inspector</span>
+    215 +      <h2>Nothing selected</h2>
+    216 +      <p>Click a node or edge to inspect it, or create new people and c
+         onnections.</p>
+    217 +      <div className="button-row">
+    218 +        <button type="button" className="button" onClick={() => openPer
+         sonPanel()}>
+    219 +          Add person
+    220 +        </button>
+    221 +        <button
+    222 +          type="button"
+    223 +          className="button button--ghost"
+    224 +          onClick={() => openConnectionPanel()}
+    225 +        >
+    226 +          Add connection
+    227 +        </button>
+    228 +      </div>
+    229 +    </section>
+    230 +  );
+    231 +}
+
+  └ Desktop/aww/src/components/Legend.tsx (+29 -0)
+     1 +import { EDGE_COLORS, EDGE_LABELS } from "../lib/constants";
+     2 +import type { RelationshipWeight } from "../types";
+     3 +
+     4 +const weights: RelationshipWeight[] = [1, 0.5, -1];
+     5 +
+     6 +export function Legend(): JSX.Element {
+     7 +  return (
+     8 +    <aside className="legend glass">
+     9 +      <div>
+    10 +        <span className="eyebrow">Legend</span>
+    11 +        <h2>Signal</h2>
+    12 +      </div>
+    13 +      <div className="legend__items">
+    14 +        {weights.map((weight) => (
+    15 +          <div key={weight} className="legend__item">
+    16 +            <span
+    17 +              className="legend__swatch"
+    18 +              style={{ backgroundColor: EDGE_COLORS[weight] }}
+    19 +            />
+    20 +            <span>{EDGE_LABELS[weight]}</span>
+    21 +          </div>
+    22 +        ))}
+    23 +      </div>
+    24 +      <p className="legend__caption">
+    25 +        Root is pinned near center. Hover highlights its immediate orbit
+        .
+    26 +      </p>
+    27 +    </aside>
+    28 +  );
+    29 +}
+
+  └ Desktop/aww/src/components/PersonForm.tsx (+153 -0)
+      1 +import { useState } from "react";
+      2 +import { useGraphStore } from "../store/useGraphStore";
+      3 +import type { PersonDraft } from "../types";
+      4 +
+      5 +interface PersonFormProps {
+      6 +  draft: PersonDraft;
+      7 +}
+      8 +
+      9 +export function PersonForm({ draft }: PersonFormProps): JSX.Element {
+     10 +  const savePerson = useGraphStore((state) => state.savePerson);
+     11 +  const closePanel = useGraphStore((state) => state.closePanel);
+     12 +  const [localDraft, setLocalDraft] = useState<PersonDraft>(draft);
+     13 +  const [error, setError] = useState<string | null>(null);
+     14 +
+     15 +  const updateDraft = (patch: Partial<PersonDraft>) =>
+     16 +    setLocalDraft((current) => ({ ...current, ...patch }));
+     17 +
+     18 +  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+     19 +    event.preventDefault();
+     20 +    const result = savePerson(localDraft);
+     21 +    if (!result.ok) {
+     22 +      setError(result.message ?? "Could not save person.");
+     23 +      return;
+     24 +    }
+     25 +    setError(null);
+     26 +  };
+     27 +
+     28 +  return (
+     29 +    <form className="editor" onSubmit={handleSubmit}>
+     30 +      <div className="editor__header">
+     31 +        <div>
+     32 +          <span className="eyebrow">{localDraft.id ? "Edit person" : "A
+         dd person"}</span>
+     33 +          <h3>{localDraft.id ? "Refine profile" : "New orbit"}</h3>
+     34 +        </div>
+     35 +        <button type="button" className="icon-button" onClick={closePan
+         el}>
+     36 +          Close
+     37 +        </button>
+     38 +      </div>
+     39 +
+     40 +      <div className="form-grid">
+     41 +        <label className="field">
+     42 +          <span>Name</span>
+     43 +          <input
+     44 +            value={localDraft.name}
+     45 +            onChange={(event) => updateDraft({ name: event.target.value
+          })}
+     46 +          />
+     47 +        </label>
+     48 +        <label className="field">
+     49 +          <span>Type</span>
+     50 +          <select
+     51 +            value={localDraft.type}
+     52 +            onChange={(event) =>
+     53 +              updateDraft({ type: event.target.value as PersonDraft["ty
+         pe"] })
+     54 +            }
+     55 +          >
+     56 +            <option value="student">Student</option>
+     57 +            <option value="nonStudent">Non-student</option>
+     58 +          </select>
+     59 +        </label>
+     60 +        <label className="field">
+     61 +          <span>Age</span>
+     62 +          <input
+     63 +            type="number"
+     64 +            min={1}
+     65 +            value={localDraft.age}
+     66 +            onChange={(event) => updateDraft({ age: Number(event.target
+         .value) })}
+     67 +          />
+     68 +        </label>
+     69 +        <label className="field field--wide">
+     70 +          <span>Background</span>
+     71 +          <textarea
+     72 +            rows={4}
+     73 +            value={localDraft.background}
+     74 +            onChange={(event) => updateDraft({ background: event.target
+         .value })}
+     75 +          />
+     76 +        </label>
+     77 +        <label className="field field--wide">
+     78 +          <span>Interests</span>
+     79 +          <input
+     80 +            placeholder="Comma-separated"
+     81 +            value={localDraft.interestsText}
+     82 +            onChange={(event) =>
+     83 +              updateDraft({ interestsText: event.target.value })
+     84 +            }
+     85 +          />
+     86 +        </label>
+     87 +        <label className="field field--wide">
+     88 +          <span>Startups built</span>
+     89 +          <input
+     90 +            placeholder="Comma-separated"
+     91 +            value={localDraft.startupsText}
+     92 +            onChange={(event) => updateDraft({ startupsText: event.targ
+         et.value })}
+     93 +          />
+     94 +        </label>
+     95 +      </div>
+     96 +
+     97 +      {localDraft.type === "student" ? (
+     98 +        <div className="form-grid">
+     99 +          <label className="field">
+    100 +            <span>University</span>
+    101 +            <input
+    102 +              value={localDraft.university}
+    103 +              onChange={(event) =>
+    104 +                updateDraft({ university: event.target.value })
+    105 +              }
+    106 +            />
+    107 +          </label>
+    108 +          <label className="field">
+    109 +            <span>Major</span>
+    110 +            <input
+    111 +              value={localDraft.major}
+    112 +              onChange={(event) => updateDraft({ major: event.target.va
+         lue })}
+    113 +            />
+    114 +          </label>
+    115 +          <label className="field">
+    116 +            <span>Year</span>
+    117 +            <input
+    118 +              value={localDraft.year}
+    119 +              onChange={(event) => updateDraft({ year: event.target.val
+         ue })}
+    120 +            />
+    121 +          </label>
+    122 +        </div>
+    123 +      ) : (
+    124 +        <div className="form-grid">
+    125 +          <label className="field">
+    126 +            <span>Company</span>
+    127 +            <input
+    128 +              value={localDraft.company}
+    129 +              onChange={(event) => updateDraft({ company: event.target.
+         value })}
+    130 +            />
+    131 +          </label>
+    132 +          <label className="field">
+    133 +            <span>Current position</span>
+    134 +            <input
+    135 +              value={localDraft.currentPosition}
+    136 +              onChange={(event) =>
+    137 +                updateDraft({ currentPosition: event.target.value })
+    138 +              }
+    139 +            />
+    140 +          </label>
+    141 +        </div>
+    142 +      )}
+    143 +
+    144 +      {error ? <p className="form-error">{error}</p> : null}
+    145 +
+    146 +      <div className="button-row">
+    147 +        <button type="submit" className="button">
+    148 +          Save person
+    149 +        </button>
+    150 +      </div>
+    151 +    </form>
+    152 +  );
+    153 +}
+
+  └ Desktop/aww/src/components/SearchFilterBar.tsx (+147 -0)
+      1 +import type { ChangeEvent } from "react";
+      2 +import { useRef } from "react";
+      3 +import { normalizeImport } from "../lib/validation";
+      4 +import { useGraphStore } from "../store/useGraphStore";
+      5 +
+      6 +export function SearchFilterBar(): JSX.Element {
+      7 +  const {
+      8 +    document,
+      9 +    searchQuery,
+     10 +    filters,
+     11 +    autosaveLabel,
+     12 +    setSearchQuery,
+     13 +    setFilters,
+     14 +    openPersonPanel,
+     15 +    openConnectionPanel,
+     16 +    importDocument,
+     17 +  } = useGraphStore((state) => ({
+     18 +    document: state.document,
+     19 +    searchQuery: state.searchQuery,
+     20 +    filters: state.filters,
+     21 +    autosaveLabel: state.autosaveLabel,
+     22 +    setSearchQuery: state.setSearchQuery,
+     23 +    setFilters: state.setFilters,
+     24 +    openPersonPanel: state.openPersonPanel,
+     25 +    openConnectionPanel: state.openConnectionPanel,
+     26 +    importDocument: state.importDocument,
+     27 +  }));
+     28 +  const fileInputRef = useRef<HTMLInputElement>(null);
+     29 +
+     30 +  const interests = Array.from(
+     31 +    new Set(document.nodes.flatMap((node) => node.interests)),
+     32 +  ).sort((left, right) => left.localeCompare(right));
+     33 +
+     34 +  const handleImport = async (event: ChangeEvent<HTMLInputElement>) =>
+         {
+     35 +    const file = event.target.files?.[0];
+     36 +    if (!file) return;
+     37 +    const text = await file.text();
+     38 +    const result = normalizeImport(JSON.parse(text));
+     39 +    if (result.ok && result.document) {
+     40 +      importDocument(result.document);
+     41 +    } else {
+     42 +      window.alert(result.message);
+     43 +    }
+     44 +    event.target.value = "";
+     45 +  };
+     46 +
+     47 +  const handleExport = () => {
+     48 +    const blob = new Blob([JSON.stringify(document, null, 2)], {
+     49 +      type: "application/json",
+     50 +    });
+     51 +    const url = URL.createObjectURL(blob);
+     52 +    const link = window.document.createElement("a");
+     53 +    link.href = url;
+     54 +    link.download = "relationship-map.json";
+     55 +    link.click();
+     56 +    URL.revokeObjectURL(url);
+     57 +  };
+     58 +
+     59 +  return (
+     60 +    <div className="topbar">
+     61 +      <div className="topbar__title">
+     62 +        <span className="eyebrow">AWW</span>
+     63 +        <div>
+     64 +          <h1>Relationship Vector Map</h1>
+     65 +          <p>Explore people, clusters, and directional sentiment.</p>
+     66 +        </div>
+     67 +      </div>
+     68 +
+     69 +      <div className="topbar__controls">
+     70 +        <label className="field field--search">
+     71 +          <span>Search</span>
+     72 +          <input
+     73 +            type="search"
+     74 +            placeholder="Find a person"
+     75 +            value={searchQuery}
+     76 +            onChange={(event) => setSearchQuery(event.target.value)}
+     77 +          />
+     78 +        </label>
+     79 +
+     80 +        <label className="field">
+     81 +          <span>Type</span>
+     82 +          <select
+     83 +            value={filters.type}
+     84 +            onChange={(event) =>
+     85 +              setFilters({ type: event.target.value as typeof filters.t
+         ype })
+     86 +            }
+     87 +          >
+     88 +            <option value="all">All</option>
+     89 +            <option value="student">Students</option>
+     90 +            <option value="nonStudent">Non-students</option>
+     91 +          </select>
+     92 +        </label>
+     93 +
+     94 +        <label className="field">
+     95 +          <span>Interest</span>
+     96 +          <select
+     97 +            value={filters.interest}
+     98 +            onChange={(event) => setFilters({ interest: event.target.va
+         lue })}
+     99 +          >
+    100 +            <option value="">All</option>
+    101 +            {interests.map((interest) => (
+    102 +              <option key={interest} value={interest}>
+    103 +                {interest}
+    104 +              </option>
+    105 +            ))}
+    106 +          </select>
+    107 +        </label>
+    108 +
+    109 +        <div className="button-row">
+    110 +          <button type="button" className="button button--ghost" onClic
+         k={() => openPersonPanel()}>
+    111 +            Add person
+    112 +          </button>
+    113 +          <button
+    114 +            type="button"
+    115 +            className="button button--ghost"
+    116 +            onClick={() => openConnectionPanel()}
+    117 +          >
+    118 +            Add connection
+    119 +          </button>
+    120 +          <button type="button" className="button" onClick={handleExpor
+         t}>
+    121 +            Export JSON
+    122 +          </button>
+    123 +          <button
+    124 +            type="button"
+    125 +            className="button button--ghost"
+    126 +            onClick={() => fileInputRef.current?.click()}
+    127 +          >
+    128 +            Import
+    129 +          </button>
+    130 +          <input
+    131 +            ref={fileInputRef}
+    132 +            hidden
+    133 +            type="file"
+    134 +            accept="application/json"
+    135 +            onChange={handleImport}
+    136 +          />
+    137 +        </div>
+    138 +      </div>
+    139 +
+    140 +      <div className="topbar__meta">
+    141 +        <span>{document.nodes.length} people</span>
+    142 +        <span>{document.edges.length} links</span>
+    143 +        <span>{autosaveLabel}</span>
+    144 +      </div>
+    145 +    </div>
+    146 +  );
+    147 +}
+
+  └ Desktop/aww/src/lib/constants.ts (+18 -0)
+     1 +import type { RelationshipWeight } from "../types";
+     2 +
+     3 +export const STORAGE_KEY = "aww.relationship-map.document";
+     4 +export const STORAGE_NOTICE_KEY = "aww.relationship-map.notice-dismissed
+        ";
+     5 +export const GRAPH_VERSION = 1;
+     6 +export const ROOT_NODE_ID = "owner";
+     7 +
+     8 +export const EDGE_LABELS: Record<RelationshipWeight, string> = {
+     9 +  1: "Strong alignment",
+    10 +  0.5: "Neutral / mixed",
+    11 +  [-1]: "Friction",
+    12 +};
+    13 +
+    14 +export const EDGE_COLORS: Record<RelationshipWeight, string> = {
+    15 +  1: "#2fe08f",
+    16 +  0.5: "#f6c760",
+    17 +  [-1]: "#ff6a7a",
+    18 +};
+
+  └ Desktop/aww/src/lib/sampleData.ts (+219 -0)
+      1 +import { GRAPH_VERSION, ROOT_NODE_ID } from "./constants";
+      2 +import type { GraphDocument } from "../types";
+      3 +
+      4 +const timestamp = "2026-03-15T22:45:00.000Z";
+      5 +
+      6 +export const sampleDocument: GraphDocument = {
+      7 +  version: GRAPH_VERSION,
+      8 +  nodes: [
+      9 +    {
+     10 +      id: ROOT_NODE_ID,
+     11 +      name: "Andrea Li",
+     12 +      type: "student",
+     13 +      age: 21,
+     14 +      interests: ["founders", "systems", "climate", "design"],
+     15 +      startupsBuilt: ["Bionic Reader", "Substacl"],
+     16 +      background:
+     17 +        "Caltech student organizing ambitious people across research, s
+         tartups, and creative projects.",
+     18 +      studentInfo: {
+     19 +        university: "Caltech",
+     20 +        major: "Computer Science",
+     21 +        year: "Junior",
+     22 +      },
+     23 +      isRoot: true,
+     24 +      createdAt: timestamp,
+     25 +      updatedAt: timestamp,
+     26 +      position: { x: 0, y: 0 },
+     27 +    },
+     28 +    {
+     29 +      id: "maya",
+     30 +      name: "Maya Chen",
+     31 +      type: "student",
+     32 +      age: 22,
+     33 +      interests: ["robotics", "hard tech", "mentorship"],
+     34 +      startupsBuilt: ["Orbit Forge"],
+     35 +      background: "Runs robotics demos and is eager to mentor younger b
+         uilders.",
+     36 +      studentInfo: {
+     37 +        university: "Stanford",
+     38 +        major: "Mechanical Engineering",
+     39 +        year: "Senior",
+     40 +      },
+     41 +      isRoot: false,
+     42 +      createdAt: timestamp,
+     43 +      updatedAt: timestamp,
+     44 +    },
+     45 +    {
+     46 +      id: "noah",
+     47 +      name: "Noah Patel",
+     48 +      type: "student",
+     49 +      age: 20,
+     50 +      interests: ["applied ai", "research", "product"],
+     51 +      startupsBuilt: [],
+     52 +      background: "Moves between lab work and product sprints with unus
+         ual speed.",
+     53 +      studentInfo: {
+     54 +        university: "MIT",
+     55 +        major: "EECS",
+     56 +        year: "Sophomore",
+     57 +      },
+     58 +      isRoot: false,
+     59 +      createdAt: timestamp,
+     60 +      updatedAt: timestamp,
+     61 +    },
+     62 +    {
+     63 +      id: "selene",
+     64 +      name: "Selene Ortiz",
+     65 +      type: "student",
+     66 +      age: 23,
+     67 +      interests: ["climate", "policy", "community"],
+     68 +      startupsBuilt: ["Civic Grid"],
+     69 +      background: "Connects policy language to startup execution and fu
+         ndraising.",
+     70 +      studentInfo: {
+     71 +        university: "Berkeley",
+     72 +        major: "Environmental Economics",
+     73 +        year: "Senior",
+     74 +      },
+     75 +      isRoot: false,
+     76 +      createdAt: timestamp,
+     77 +      updatedAt: timestamp,
+     78 +    },
+     79 +    {
+     80 +      id: "adrian",
+     81 +      name: "Adrian Brooks",
+     82 +      type: "nonStudent",
+     83 +      age: 31,
+     84 +      interests: ["venture", "market maps", "operators"],
+     85 +      startupsBuilt: ["Atlas Ledger"],
+     86 +      background: "Former founder turned partner who likes highly speci
+         fic thesis conversations.",
+     87 +      nonStudentInfo: {
+     88 +        company: "Northstar Ventures",
+     89 +        currentPosition: "Investor",
+     90 +      },
+     91 +      isRoot: false,
+     92 +      createdAt: timestamp,
+     93 +      updatedAt: timestamp,
+     94 +    },
+     95 +    {
+     96 +      id: "rhea",
+     97 +      name: "Rhea Kim",
+     98 +      type: "nonStudent",
+     99 +      age: 28,
+    100 +      interests: ["design systems", "consumer", "storytelling"],
+    101 +      startupsBuilt: [],
+    102 +      background: "Creative director who spots product positioning issu
+         es immediately.",
+    103 +      nonStudentInfo: {
+    104 +        company: "Sundial Studio",
+    105 +        currentPosition: "Creative Director",
+    106 +      },
+    107 +      isRoot: false,
+    108 +      createdAt: timestamp,
+    109 +      updatedAt: timestamp,
+    110 +    },
+    111 +    {
+    112 +      id: "jonas",
+    113 +      name: "Jonas Reed",
+    114 +      type: "nonStudent",
+    115 +      age: 34,
+    116 +      interests: ["bio", "infra", "talent"],
+    117 +      startupsBuilt: ["Helix Dock", "Vanta Bio"],
+    118 +      background: "Hyper-connected biotech operator with a strong patte
+         rn library.",
+    119 +      nonStudentInfo: {
+    120 +        company: "Vanta Bio",
+    121 +        currentPosition: "Founder",
+    122 +      },
+    123 +      isRoot: false,
+    124 +      createdAt: timestamp,
+    125 +      updatedAt: timestamp,
+    126 +    },
+    127 +    {
+    128 +      id: "claire",
+    129 +      name: "Claire Wu",
+    130 +      type: "student",
+    131 +      age: 21,
+    132 +      interests: ["media", "founder communities", "events"],
+    133 +      startupsBuilt: ["Gather Thread"],
+    134 +      background: "Excellent convener, but can over-index on social pro
+         of and brand.",
+    135 +      studentInfo: {
+    136 +        university: "USC",
+    137 +        major: "Media Arts",
+    138 +        year: "Junior",
+    139 +      },
+    140 +      isRoot: false,
+    141 +      createdAt: timestamp,
+    142 +      updatedAt: timestamp,
+    143 +    }
+    144 +  ],
+    145 +  edges: [
+    146 +    {
+    147 +      id: "edge-1",
+    148 +      source: ROOT_NODE_ID,
+    149 +      target: "maya",
+    150 +      weight: 1,
+    151 +      createdAt: timestamp,
+    152 +      updatedAt: timestamp,
+    153 +    },
+    154 +    {
+    155 +      id: "edge-2",
+    156 +      source: ROOT_NODE_ID,
+    157 +      target: "noah",
+    158 +      weight: 1,
+    159 +      createdAt: timestamp,
+    160 +      updatedAt: timestamp,
+    161 +    },
+    162 +    {
+    163 +      id: "edge-3",
+    164 +      source: ROOT_NODE_ID,
+    165 +      target: "selene",
+    166 +      weight: 0.5,
+    167 +      createdAt: timestamp,
+    168 +      updatedAt: timestamp,
+    169 +    },
+    170 +    {
+    171 +      id: "edge-4",
+    172 +      source: ROOT_NODE_ID,
+    173 +      target: "adrian",
+    174 +      weight: 1,
+    175 +      createdAt: timestamp,
+    176 +      updatedAt: timestamp,
+    177 +    },
+    178 +    {
+    179 +      id: "edge-5",
+    180 +      source: ROOT_NODE_ID,
+    181 +      target: "rhea",
+    182 +      weight: 0.5,
+    183 +      createdAt: timestamp,
+    184 +      updatedAt: timestamp,
+    185 +    },
+    186 +    {
+    187 +      id: "edge-6",
+    188 +      source: ROOT_NODE_ID,
+    189 +      target: "claire",
+    190 +      weight: -1,
+    191 +      createdAt: timestamp,
+    192 +      updatedAt: timestamp,
+    193 +    },
+    194 +    {
+    195 +      id: "edge-7",
+    196 +      source: "maya",
+    197 +      target: "jonas",
+    198 +      weight: 1,
+    199 +      createdAt: timestamp,
+    200 +      updatedAt: timestamp,
+    201 +    },
+    202 +    {
+    203 +      id: "edge-8",
+    204 +      source: "noah",
+    205 +      target: "adrian",
+    206 +      weight: 0.5,
+    207 +      createdAt: timestamp,
+    208 +      updatedAt: timestamp,
+    209 +    },
+    210 +    {
+    211 +      id: "edge-9",
+    212 +      source: "rhea",
+    213 +      target: "claire",
+    214 +      weight: -1,
+    215 +      createdAt: timestamp,
+    216 +      updatedAt: timestamp,
+    217 +    }
+    218 +  ],
+    219 +};
+
+  └ Desktop/aww/src/lib/storage.ts (+33 -0)
+     1 +import { STORAGE_KEY } from "./constants";
+     2 +import { sampleDocument } from "./sampleData";
+     3 +import { normalizeImport } from "./validation";
+     4 +import type { GraphDocument } from "../types";
+     5 +
+     6 +export function loadDocument(): { document: GraphDocument; notice?: stri
+        ng } {
+     7 +  const raw = window.localStorage.getItem(STORAGE_KEY);
+     8 +  if (!raw) {
+     9 +    return { document: sampleDocument };
+    10 +  }
+    11 +
+    12 +  try {
+    13 +    const parsed = JSON.parse(raw) as unknown;
+    14 +    const result = normalizeImport(parsed);
+    15 +    if (!result.ok || !result.document) {
+    16 +      return {
+    17 +        document: sampleDocument,
+    18 +        notice: "Stored graph was corrupted. Loaded seeded sample data i
+        nstead.",
+    19 +      };
+    20 +    }
+    21 +
+    22 +    return { document: result.document };
+    23 +  } catch {
+    24 +    return {
+    25 +      document: sampleDocument,
+    26 +      notice: "Stored graph could not be read. Loaded seeded sample data
+         instead.",
+    27 +    };
+    28 +  }
+    29 +}
+    30 +
+    31 +export function saveDocument(document: GraphDocument): void {
+    32 +  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(document));
+    33 +}
+
+  └ Desktop/aww/src/lib/utils.ts (+120 -0)
+      1 +import { GRAPH_VERSION, ROOT_NODE_ID } from "./constants";
+      2 +import type {
+      3 +  ConnectionDraft,
+      4 +  GraphDocument,
+      5 +  PersonDraft,
+      6 +  PersonNode,
+      7 +  RelationshipEdge,
+      8 +} from "../types";
+      9 +
+     10 +export function createId(prefix: string): string {
+     11 +  return `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
+     12 +}
+     13 +
+     14 +export function nowIso(): string {
+     15 +  return new Date().toISOString();
+     16 +}
+     17 +
+     18 +export function parseCommaList(value: string): string[] {
+     19 +  return value
+     20 +    .split(",")
+     21 +    .map((item) => item.trim())
+     22 +    .filter(Boolean);
+     23 +}
+     24 +
+     25 +export function toPersonDraft(node?: PersonNode): PersonDraft {
+     26 +  return {
+     27 +    id: node?.id,
+     28 +    name: node?.name ?? "",
+     29 +    type: node?.type ?? "student",
+     30 +    age: node?.age ?? 18,
+     31 +    interestsText: node?.interests.join(", ") ?? "",
+     32 +    startupsText: node?.startupsBuilt.join(", ") ?? "",
+     33 +    background: node?.background ?? "",
+     34 +    university: node?.studentInfo?.university ?? "",
+     35 +    major: node?.studentInfo?.major ?? "",
+     36 +    year: node?.studentInfo?.year ?? "",
+     37 +    company: node?.nonStudentInfo?.company ?? "",
+     38 +    currentPosition: node?.nonStudentInfo?.currentPosition ?? "",
+     39 +  };
+     40 +}
+     41 +
+     42 +export function toConnectionDraft(edge?: RelationshipEdge): ConnectionD
+         raft {
+     43 +  return {
+     44 +    id: edge?.id,
+     45 +    source: edge?.source ?? ROOT_NODE_ID,
+     46 +    target: edge?.target ?? "",
+     47 +    weight: edge?.weight ?? 1,
+     48 +  };
+     49 +}
+     50 +
+     51 +export function createPersonFromDraft(
+     52 +  draft: PersonDraft,
+     53 +  existing?: PersonNode,
+     54 +): PersonNode {
+     55 +  const timestamp = nowIso();
+     56 +  return {
+     57 +    id: existing?.id ?? createId("person"),
+     58 +    name: draft.name.trim(),
+     59 +    type: draft.type,
+     60 +    age: draft.age,
+     61 +    interests: parseCommaList(draft.interestsText),
+     62 +    startupsBuilt: parseCommaList(draft.startupsText),
+     63 +    background: draft.background.trim(),
+     64 +    studentInfo:
+     65 +      draft.type === "student"
+     66 +        ? {
+     67 +            university: draft.university.trim(),
+     68 +            major: draft.major.trim(),
+     69 +            year: draft.year.trim(),
+     70 +          }
+     71 +        : undefined,
+     72 +    nonStudentInfo:
+     73 +      draft.type === "nonStudent"
+     74 +        ? {
+     75 +            company: draft.company.trim(),
+     76 +            currentPosition: draft.currentPosition.trim(),
+     77 +          }
+     78 +        : undefined,
+     79 +    isRoot: existing?.isRoot ?? false,
+     80 +    createdAt: existing?.createdAt ?? timestamp,
+     81 +    updatedAt: timestamp,
+     82 +    position: existing?.position,
+     83 +  };
+     84 +}
+     85 +
+     86 +export function createEdgeFromDraft(
+     87 +  draft: ConnectionDraft,
+     88 +  existing?: RelationshipEdge,
+     89 +): RelationshipEdge {
+     90 +  const timestamp = nowIso();
+     91 +  return {
+     92 +    id: existing?.id ?? createId("edge"),
+     93 +    source: draft.source,
+     94 +    target: draft.target,
+     95 +    weight: draft.weight,
+     96 +    createdAt: existing?.createdAt ?? timestamp,
+     97 +    updatedAt: timestamp,
+     98 +  };
+     99 +}
+    100 +
+    101 +export function withUpdatedNodePosition(
+    102 +  document: GraphDocument,
+    103 +  positions: Record<string, { x: number; y: number }>,
+    104 +): GraphDocument {
+    105 +  return {
+    106 +    ...document,
+    107 +    nodes: document.nodes.map((node) => ({
+    108 +      ...node,
+    109 +      position: positions[node.id] ?? node.position,
+    110 +    })),
+    111 +  };
+    112 +}
+    113 +
+    114 +export function emptyDocument(): GraphDocument {
+    115 +  return {
+    116 +    version: GRAPH_VERSION,
+    117 +    nodes: [],
+    118 +    edges: [],
+    119 +  };
+    120 +}
+
+  └ Desktop/aww/src/lib/validation.ts (+138 -0)
+      1 +import { GRAPH_VERSION, ROOT_NODE_ID } from "./constants";
+      2 +import {
+      3 +  createEdgeFromDraft,
+      4 +  createPersonFromDraft,
+      5 +  emptyDocument,
+      6 +} from "./utils";
+      7 +import type {
+      8 +  ConnectionDraft,
+      9 +  GraphDocument,
+     10 +  ImportResult,
+     11 +  PersonDraft,
+     12 +  RelationshipEdge,
+     13 +} from "../types";
+     14 +
+     15 +export function validatePersonDraft(draft: PersonDraft): string | null
+         {
+     16 +  if (!draft.name.trim()) return "Name is required.";
+     17 +  if (Number.isNaN(draft.age) || draft.age <= 0) return "Age must be va
+         lid.";
+     18 +  if (!draft.background.trim()) return "Background is required.";
+     19 +
+     20 +  if (draft.type === "student") {
+     21 +    if (!draft.university.trim() || !draft.major.trim() || !draft.year.
+         trim()) {
+     22 +      return "Student details are required.";
+     23 +    }
+     24 +  }
+     25 +
+     26 +  if (draft.type === "nonStudent") {
+     27 +    if (!draft.company.trim() || !draft.currentPosition.trim()) {
+     28 +      return "Company and position are required.";
+     29 +    }
+     30 +  }
+     31 +
+     32 +  return null;
+     33 +}
+     34 +
+     35 +export function validateConnectionDraft(
+     36 +  draft: ConnectionDraft,
+     37 +  edges: RelationshipEdge[],
+     38 +): string | null {
+     39 +  if (!draft.source || !draft.target) return "Both source and target ar
+         e required.";
+     40 +  if (draft.source === draft.target) return "Self-connections are not a
+         llowed.";
+     41 +
+     42 +  const duplicate = edges.some(
+     43 +    (edge) =>
+     44 +      edge.id !== draft.id &&
+     45 +      edge.source === draft.source &&
+     46 +      edge.target === draft.target,
+     47 +  );
+     48 +
+     49 +  if (duplicate) return "That directed relationship already exists.";
+     50 +  return null;
+     51 +}
+     52 +
+     53 +export function normalizeImport(raw: unknown): ImportResult {
+     54 +  if (!raw || typeof raw !== "object") {
+     55 +    return { ok: false, message: "Imported file is not a valid JSON obj
+         ect." };
+     56 +  }
+     57 +
+     58 +  const candidate = raw as Partial<GraphDocument>;
+     59 +  if (candidate.version !== GRAPH_VERSION) {
+     60 +    return {
+     61 +      ok: false,
+     62 +      message: `Expected schema version ${GRAPH_VERSION}.`,
+     63 +    };
+     64 +  }
+     65 +
+     66 +  if (!Array.isArray(candidate.nodes) || !Array.isArray(candidate.edges
+         )) {
+     67 +    return {
+     68 +      ok: false,
+     69 +      message: "Imported file must include nodes and edges arrays.",
+     70 +    };
+     71 +  }
+     72 +
+     73 +  try {
+     74 +    const nodes = candidate.nodes.map((node) =>
+     75 +      createPersonFromDraft({
+     76 +        id: (node as { id?: string }).id,
+     77 +        name: (node as PersonDraft).name,
+     78 +        type: (node as PersonDraft).type,
+     79 +        age: Number((node as PersonDraft).age),
+     80 +        interestsText: Array.isArray((node as { interests?: string[] })
+         .interests)
+     81 +          ? (node as { interests: string[] }).interests.join(", ")
+     82 +          : "",
+     83 +        startupsText: Array.isArray(
+     84 +          (node as { startupsBuilt?: string[] }).startupsBuilt,
+     85 +        )
+     86 +          ? (node as { startupsBuilt: string[] }).startupsBuilt.join(",
+          ")
+     87 +          : "",
+     88 +        background: (node as PersonDraft).background,
+     89 +        university:
+     90 +          (node as { studentInfo?: { university?: string } }).studentIn
+         fo
+     91 +            ?.university ?? "",
+     92 +        major:
+     93 +          (node as { studentInfo?: { major?: string } }).studentInfo?.m
+         ajor ?? "",
+     94 +        year:
+     95 +          (node as { studentInfo?: { year?: string } }).studentInfo?.ye
+         ar ?? "",
+     96 +        company:
+     97 +          (node as { nonStudentInfo?: { company?: string } }).nonStuden
+         tInfo
+     98 +            ?.company ?? "",
+     99 +        currentPosition:
+    100 +          (node as { nonStudentInfo?: { currentPosition?: string } }).n
+         onStudentInfo
+    101 +            ?.currentPosition ?? "",
+    102 +      }),
+    103 +    );
+    104 +
+    105 +    const rootCount = nodes.filter((node) => node.isRoot || node.id ===
+          ROOT_NODE_ID).length;
+    106 +    if (rootCount === 0) {
+    107 +      return { ok: false, message: "Imported file must include the root
+          node." };
+    108 +    }
+    109 +
+    110 +    const edges = candidate.edges.map((edge) =>
+    111 +      createEdgeFromDraft({
+    112 +        id: (edge as { id?: string }).id,
+    113 +        source: (edge as ConnectionDraft).source,
+    114 +        target: (edge as ConnectionDraft).target,
+    115 +        weight: (edge as ConnectionDraft).weight,
+    116 +      }),
+    117 +    );
+    118 +
+    119 +    return {
+    120 +      ok: true,
+    121 +      message: "Import successful.",
+    122 +      document: {
+    123 +        version: GRAPH_VERSION,
+    124 +        nodes: nodes.map((node) => ({
+    125 +          ...node,
+    126 +          isRoot: node.id === ROOT_NODE_ID || node.isRoot,
+    127 +        })),
+    128 +        edges,
+    129 +      },
+    130 +    };
+    131 +  } catch {
+    132 +    return { ok: false, message: "Imported file could not be normalized
+         ." };
+    133 +  }
+    134 +}
+    135 +
+    136 +export function fallbackDocument(): GraphDocument {
+    137 +  return emptyDocument();
+    138 +}
+
+  └ Desktop/aww/src/main.tsx (+10 -0)
+     1 +import React from "react";
+     2 +import ReactDOM from "react-dom/client";
+     3 +import App from "./App";
+     4 +import "./styles.css";
+     5 +
+     6 +ReactDOM.createRoot(document.getElementById("root")!).render(
+     7 +  <React.StrictMode>
+     8 +    <App />
+     9 +  </React.StrictMode>,
+    10 +);
+
+  └ Desktop/aww/src/store/useGraphStore.ts (+232 -0)
+      1 +import { create } from "zustand";
+      2 +import { ROOT_NODE_ID } from "../lib/constants";
+      3 +import { loadDocument, saveDocument } from "../lib/storage";
+      4 +import {
+      5 +  createEdgeFromDraft,
+      6 +  createPersonFromDraft,
+      7 +  toConnectionDraft,
+      8 +  toPersonDraft,
+      9 +  withUpdatedNodePosition,
+     10 +} from "../lib/utils";
+     11 +import { validateConnectionDraft, validatePersonDraft } from "../lib/va
+         lidation";
+     12 +import type {
+     13 +  ConnectionDraft,
+     14 +  FilterState,
+     15 +  GraphDocument,
+     16 +  PersonDraft,
+     17 +} from "../types";
+     18 +
+     19 +type PanelMode = "person" | "connection" | null;
+     20 +
+     21 +interface GraphState {
+     22 +  document: GraphDocument;
+     23 +  selectedNodeId: string | null;
+     24 +  selectedEdgeId: string | null;
+     25 +  hoveredNodeId: string | null;
+     26 +  searchQuery: string;
+     27 +  filters: FilterState;
+     28 +  panelMode: PanelMode;
+     29 +  panelSeed: PersonDraft | ConnectionDraft | null;
+     30 +  notice: string | null;
+     31 +  autosaveLabel: string;
+     32 +  initialize: () => void;
+     33 +  setSearchQuery: (value: string) => void;
+     34 +  setFilters: (filters: Partial<FilterState>) => void;
+     35 +  selectNode: (nodeId: string | null) => void;
+     36 +  selectEdge: (edgeId: string | null) => void;
+     37 +  setHoveredNodeId: (nodeId: string | null) => void;
+     38 +  openPersonPanel: (nodeId?: string) => void;
+     39 +  openConnectionPanel: (edgeId?: string) => void;
+     40 +  closePanel: () => void;
+     41 +  savePerson: (draft: PersonDraft) => { ok: boolean; message?: string }
+         ;
+     42 +  saveConnection: (draft: ConnectionDraft) => { ok: boolean; message?:
+         string };
+     43 +  deleteSelectedNode: () => { ok: boolean; message: string };
+     44 +  deleteSelectedEdge: () => { ok: boolean; message: string };
+     45 +  importDocument: (document: GraphDocument) => void;
+     46 +  exportDocument: () => GraphDocument;
+     47 +  updateNodePositions: (positions: Record<string, { x: number; y: numbe
+         r }>) => void;
+     48 +  clearNotice: () => void;
+     49 +}
+     50 +
+     51 +let autosaveHandle: number | undefined;
+     52 +
+     53 +function scheduleSave(document: GraphDocument, set: (partial: Partial<G
+         raphState>) => void) {
+     54 +  window.clearTimeout(autosaveHandle);
+     55 +  set({ autosaveLabel: "Saving..." });
+     56 +  autosaveHandle = window.setTimeout(() => {
+     57 +    saveDocument(document);
+     58 +    set({ autosaveLabel: "Saved locally" });
+     59 +  }, 280);
+     60 +}
+     61 +
+     62 +export const useGraphStore = create<GraphState>((set, get) => ({
+     63 +  document: { version: 1, nodes: [], edges: [] },
+     64 +  selectedNodeId: ROOT_NODE_ID,
+     65 +  selectedEdgeId: null,
+     66 +  hoveredNodeId: null,
+     67 +  searchQuery: "",
+     68 +  filters: { type: "all", interest: "", weight: "all" },
+     69 +  panelMode: null,
+     70 +  panelSeed: null,
+     71 +  notice: null,
+     72 +  autosaveLabel: "Local only",
+     73 +  initialize: () => {
+     74 +    const { document, notice } = loadDocument();
+     75 +    set({
+     76 +      document,
+     77 +      selectedNodeId: ROOT_NODE_ID,
+     78 +      selectedEdgeId: null,
+     79 +      notice: notice ?? null,
+     80 +      autosaveLabel: "Loaded locally",
+     81 +    });
+     82 +  },
+     83 +  setSearchQuery: (searchQuery) => set({ searchQuery }),
+     84 +  setFilters: (filters) =>
+     85 +    set((state) => ({ filters: { ...state.filters, ...filters } })),
+     86 +  selectNode: (selectedNodeId) =>
+     87 +    set({
+     88 +      selectedNodeId,
+     89 +      selectedEdgeId: null,
+     90 +    }),
+     91 +  selectEdge: (selectedEdgeId) =>
+     92 +    set({
+     93 +      selectedEdgeId,
+     94 +      selectedNodeId: null,
+     95 +    }),
+     96 +  setHoveredNodeId: (hoveredNodeId) => set({ hoveredNodeId }),
+     97 +  openPersonPanel: (nodeId) => {
+     98 +    const node = get().document.nodes.find((entry) => entry.id === node
+         Id);
+     99 +    set({
+    100 +      panelMode: "person",
+    101 +      panelSeed: toPersonDraft(node),
+    102 +      selectedNodeId: nodeId ?? get().selectedNodeId,
+    103 +      selectedEdgeId: null,
+    104 +    });
+    105 +  },
+    106 +  openConnectionPanel: (edgeId) => {
+    107 +    const edge = get().document.edges.find((entry) => entry.id === edge
+         Id);
+    108 +    set({
+    109 +      panelMode: "connection",
+    110 +      panelSeed: toConnectionDraft(edge),
+    111 +      selectedEdgeId: edgeId ?? get().selectedEdgeId,
+    112 +      selectedNodeId: edge ? null : get().selectedNodeId,
+    113 +    });
+    114 +  },
+    115 +  closePanel: () => set({ panelMode: null, panelSeed: null }),
+    116 +  savePerson: (draft) => {
+    117 +    const error = validatePersonDraft(draft);
+    118 +    if (error) return { ok: false, message: error };
+    119 +
+    120 +    const state = get();
+    121 +    const existing = state.document.nodes.find((node) => node.id === dr
+         aft.id);
+    122 +    const nextNode = createPersonFromDraft(draft, existing);
+    123 +    const document = {
+    124 +      ...state.document,
+    125 +      nodes: existing
+    126 +        ? state.document.nodes.map((node) => (node.id === existing.id ?
+          nextNode : node))
+    127 +        : [...state.document.nodes, nextNode],
+    128 +    };
+    129 +
+    130 +    set({
+    131 +      document,
+    132 +      panelMode: null,
+    133 +      panelSeed: null,
+    134 +      selectedNodeId: nextNode.id,
+    135 +      selectedEdgeId: null,
+    136 +      notice: null,
+    137 +    });
+    138 +    scheduleSave(document, set);
+    139 +    return { ok: true };
+    140 +  },
+    141 +  saveConnection: (draft) => {
+    142 +    const error = validateConnectionDraft(draft, get().document.edges);
+    143 +    if (error) return { ok: false, message: error };
+    144 +
+    145 +    const state = get();
+    146 +    const existing = state.document.edges.find((edge) => edge.id === dr
+         aft.id);
+    147 +    const nextEdge = createEdgeFromDraft(draft, existing);
+    148 +    const document = {
+    149 +      ...state.document,
+    150 +      edges: existing
+    151 +        ? state.document.edges.map((edge) => (edge.id === existing.id ?
+          nextEdge : edge))
+    152 +        : [...state.document.edges, nextEdge],
+    153 +    };
+    154 +
+    155 +    set({
+    156 +      document,
+    157 +      panelMode: null,
+    158 +      panelSeed: null,
+    159 +      selectedEdgeId: nextEdge.id,
+    160 +      selectedNodeId: null,
+    161 +      notice: null,
+    162 +    });
+    163 +    scheduleSave(document, set);
+    164 +    return { ok: true };
+    165 +  },
+    166 +  deleteSelectedNode: () => {
+    167 +    const state = get();
+    168 +    const nodeId = state.selectedNodeId;
+    169 +    if (!nodeId) return { ok: false, message: "No person selected." };
+    170 +    if (nodeId === ROOT_NODE_ID) {
+    171 +      return { ok: false, message: "The root node cannot be deleted." }
+         ;
+    172 +    }
+    173 +
+    174 +    const document = {
+    175 +      ...state.document,
+    176 +      nodes: state.document.nodes.filter((node) => node.id !== nodeId),
+    177 +      edges: state.document.edges.filter(
+    178 +        (edge) => edge.source !== nodeId && edge.target !== nodeId,
+    179 +      ),
+    180 +    };
+    181 +
+    182 +    set({
+    183 +      document,
+    184 +      selectedNodeId: ROOT_NODE_ID,
+    185 +      selectedEdgeId: null,
+    186 +      panelMode: null,
+    187 +      panelSeed: null,
+    188 +      notice: null,
+    189 +    });
+    190 +    scheduleSave(document, set);
+    191 +    return { ok: true, message: "Person removed with connected relation
+         ships." };
+    192 +  },
+    193 +  deleteSelectedEdge: () => {
+    194 +    const state = get();
+    195 +    const edgeId = state.selectedEdgeId;
+    196 +    if (!edgeId) return { ok: false, message: "No relationship selected
+         ." };
+    197 +
+    198 +    const document = {
+    199 +      ...state.document,
+    200 +      edges: state.document.edges.filter((edge) => edge.id !== edgeId),
+    201 +    };
+    202 +
+    203 +    set({
+    204 +      document,
+    205 +      selectedEdgeId: null,
+    206 +      selectedNodeId: ROOT_NODE_ID,
+    207 +      panelMode: null,
+    208 +      panelSeed: null,
+    209 +      notice: null,
+    210 +    });
+    211 +    scheduleSave(document, set);
+    212 +    return { ok: true, message: "Relationship removed." };
+    213 +  },
+    214 +  importDocument: (document) => {
+    215 +    set({
+    216 +      document,
+    217 +      selectedNodeId: ROOT_NODE_ID,
+    218 +      selectedEdgeId: null,
+    219 +      panelMode: null,
+    220 +      panelSeed: null,
+    221 +      notice: "Imported graph JSON.",
+    222 +    });
+    223 +    scheduleSave(document, set);
+    224 +  },
+    225 +  exportDocument: () => get().document,
+    226 +  updateNodePositions: (positions) => {
+    227 +    const document = withUpdatedNodePosition(get().document, positions)
+         ;
+    228 +    set({ document });
+    229 +    scheduleSave(document, set);
+    230 +  },
+    231 +  clearNotice: () => set({ notice: null }),
+    232 +}));
+
+  └ Desktop/aww/src/styles.css (+469 -0)
+      1 +@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wgh
+         t@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swa
+         p");
+      2 +
+      3 +:root {
+      4 +  font-family: "Manrope", sans-serif;
+      5 +  color: #f4f7ff;
+      6 +  background: #07111f;
+      7 +  --bg: #07111f;
+      8 +  --panel: rgba(10, 18, 34, 0.72);
+      9 +  --panel-strong: rgba(14, 22, 42, 0.92);
+     10 +  --line: rgba(160, 180, 255, 0.16);
+     11 +  --text: #f4f7ff;
+     12 +  --muted: rgba(231, 236, 255, 0.72);
+     13 +  --accent: #98a9ff;
+     14 +  --accent-strong: #dff7ff;
+     15 +  --danger: #ff7384;
+     16 +  --shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
+     17 +}
+     18 +
+     19 +* {
+     20 +  box-sizing: border-box;
+     21 +}
+     22 +
+     23 +html,
+     24 +body,
+     25 +#root {
+     26 +  margin: 0;
+     27 +  min-height: 100%;
+     28 +}
+     29 +
+     30 +body {
+     31 +  min-height: 100vh;
+     32 +  background:
+     33 +    radial-gradient(circle at top left, rgba(76, 106, 255, 0.22), trans
+         parent 28%),
+     34 +    radial-gradient(circle at bottom right, rgba(57, 232, 202, 0.12), t
+         ransparent 30%),
+     35 +    var(--bg);
+     36 +}
+     37 +
+     38 +button,
+     39 +input,
+     40 +select,
+     41 +textarea {
+     42 +  font: inherit;
+     43 +}
+     44 +
+     45 +button {
+     46 +  border: 0;
+     47 +  cursor: pointer;
+     48 +}
+     49 +
+     50 +.app-shell {
+     51 +  position: relative;
+     52 +  min-height: 100vh;
+     53 +  overflow: hidden;
+     54 +  padding: 24px;
+     55 +}
+     56 +
+     57 +.background {
+     58 +  position: absolute;
+     59 +  inset: 0;
+     60 +  pointer-events: none;
+     61 +}
+     62 +
+     63 +.background__mesh {
+     64 +  position: absolute;
+     65 +  width: 46vw;
+     66 +  height: 46vw;
+     67 +  border-radius: 50%;
+     68 +  filter: blur(18px);
+     69 +  opacity: 0.68;
+     70 +}
+     71 +
+     72 +.background__mesh--one {
+     73 +  top: -10vw;
+     74 +  left: -8vw;
+     75 +  background: radial-gradient(circle, rgba(60, 90, 255, 0.25), transpar
+         ent 65%);
+     76 +}
+     77 +
+     78 +.background__mesh--two {
+     79 +  right: -12vw;
+     80 +  bottom: -18vw;
+     81 +  background: radial-gradient(circle, rgba(52, 201, 181, 0.18), transpa
+         rent 70%);
+     82 +}
+     83 +
+     84 +.background__grain {
+     85 +  position: absolute;
+     86 +  inset: 0;
+     87 +  opacity: 0.08;
+     88 +  background-image:
+     89 +    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+     90 +    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1
+         px);
+     91 +  background-size: 120px 120px;
+     92 +}
+     93 +
+     94 +.glass {
+     95 +  background: var(--panel);
+     96 +  backdrop-filter: blur(22px);
+     97 +  border: 1px solid var(--line);
+     98 +  box-shadow: var(--shadow);
+     99 +}
+    100 +
+    101 +.topbar {
+    102 +  position: relative;
+    103 +  z-index: 2;
+    104 +  display: grid;
+    105 +  grid-template-columns: 1.2fr 1.6fr auto;
+    106 +  gap: 18px;
+    107 +  align-items: start;
+    108 +  padding: 20px 22px;
+    109 +  border-radius: 28px;
+    110 +  background: linear-gradient(180deg, rgba(11, 18, 33, 0.84), rgba(9, 1
+         6, 29, 0.7));
+    111 +  border: 1px solid var(--line);
+    112 +  box-shadow: var(--shadow);
+    113 +}
+    114 +
+    115 +.topbar__title h1,
+    116 +.legend h2,
+    117 +.inspector h2,
+    118 +.editor h3 {
+    119 +  margin: 0;
+    120 +  font-family: "Fraunces", serif;
+    121 +  font-weight: 700;
+    122 +  letter-spacing: -0.03em;
+    123 +}
+    124 +
+    125 +.topbar__title p,
+    126 +.legend__caption,
+    127 +.inspector p,
+    128 +.notice p {
+    129 +  margin: 8px 0 0;
+    130 +  color: var(--muted);
+    131 +}
+    132 +
+    133 +.eyebrow {
+    134 +  display: inline-flex;
+    135 +  align-items: center;
+    136 +  gap: 8px;
+    137 +  font-size: 0.74rem;
+    138 +  letter-spacing: 0.18em;
+    139 +  text-transform: uppercase;
+    140 +  color: rgba(232, 239, 255, 0.54);
+    141 +}
+    142 +
+    143 +.topbar__controls {
+    144 +  display: flex;
+    145 +  flex-wrap: wrap;
+    146 +  gap: 12px;
+    147 +}
+    148 +
+    149 +.topbar__meta {
+    150 +  display: flex;
+    151 +  flex-direction: column;
+    152 +  gap: 8px;
+    153 +  justify-self: end;
+    154 +  font-size: 0.88rem;
+    155 +  color: rgba(231, 236, 255, 0.72);
+    156 +}
+    157 +
+    158 +.field {
+    159 +  display: flex;
+    160 +  min-width: 130px;
+    161 +  flex-direction: column;
+    162 +  gap: 8px;
+    163 +  color: var(--muted);
+    164 +}
+    165 +
+    166 +.field--search {
+    167 +  min-width: 240px;
+    168 +}
+    169 +
+    170 +.field--wide {
+    171 +  grid-column: 1 / -1;
+    172 +}
+    173 +
+    174 +.field input,
+    175 +.field select,
+    176 +.field textarea {
+    177 +  width: 100%;
+    178 +  border-radius: 16px;
+    179 +  border: 1px solid rgba(160, 180, 255, 0.14);
+    180 +  background: rgba(15, 22, 40, 0.78);
+    181 +  color: var(--text);
+    182 +  padding: 12px 14px;
+    183 +  outline: none;
+    184 +  transition: border-color 160ms ease, transform 160ms ease;
+    185 +}
+    186 +
+    187 +.field input:focus,
+    188 +.field select:focus,
+    189 +.field textarea:focus {
+    190 +  border-color: rgba(164, 199, 255, 0.46);
+    191 +  transform: translateY(-1px);
+    192 +}
+    193 +
+    194 +.button-row {
+    195 +  display: flex;
+    196 +  flex-wrap: wrap;
+    197 +  gap: 10px;
+    198 +}
+    199 +
+    200 +.button,
+    201 +.icon-button {
+    202 +  display: inline-flex;
+    203 +  align-items: center;
+    204 +  justify-content: center;
+    205 +  min-height: 42px;
+    206 +  padding: 0 16px;
+    207 +  border-radius: 999px;
+    208 +  color: #091120;
+    209 +  background: linear-gradient(135deg, #d7f3ff, #a2aefc);
+    210 +  transition: transform 180ms ease, box-shadow 180ms ease;
+    211 +}
+    212 +
+    213 +.button--ghost,
+    214 +.icon-button {
+    215 +  color: var(--text);
+    216 +  background: rgba(255, 255, 255, 0.06);
+    217 +  border: 1px solid rgba(160, 180, 255, 0.12);
+    218 +}
+    219 +
+    220 +.button--danger {
+    221 +  color: white;
+    222 +  background: linear-gradient(135deg, #ff98a3, #ff6274);
+    223 +}
+    224 +
+    225 +.button:hover,
+    226 +.icon-button:hover {
+    227 +  transform: translateY(-1px);
+    228 +  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22);
+    229 +}
+    230 +
+    231 +.notice {
+    232 +  position: relative;
+    233 +  z-index: 2;
+    234 +  margin-top: 14px;
+    235 +  display: flex;
+    236 +  align-items: center;
+    237 +  justify-content: space-between;
+    238 +  gap: 16px;
+    239 +  padding: 14px 18px;
+    240 +  border-radius: 20px;
+    241 +}
+    242 +
+    243 +.workspace {
+    244 +  position: relative;
+    245 +  z-index: 1;
+    246 +  margin-top: 20px;
+    247 +  display: grid;
+    248 +  grid-template-columns: minmax(0, 1fr) 360px;
+    249 +  gap: 18px;
+    250 +  min-height: calc(100vh - 220px);
+    251 +}
+    252 +
+    253 +.map-stage {
+    254 +  position: relative;
+    255 +  overflow: hidden;
+    256 +  min-height: 720px;
+    257 +  border-radius: 34px;
+    258 +}
+    259 +
+    260 +.graph-canvas {
+    261 +  width: 100%;
+    262 +  height: 100%;
+    263 +  min-height: 720px;
+    264 +}
+    265 +
+    266 +.legend {
+    267 +  position: absolute;
+    268 +  left: 20px;
+    269 +  bottom: 20px;
+    270 +  width: 260px;
+    271 +  padding: 18px;
+    272 +  border-radius: 24px;
+    273 +}
+    274 +
+    275 +.legend__items,
+    276 +.signal-list,
+    277 +.chip-list {
+    278 +  display: flex;
+    279 +  flex-wrap: wrap;
+    280 +  gap: 10px;
+    281 +}
+    282 +
+    283 +.legend__item,
+    284 +.chip,
+    285 +.chip--accent {
+    286 +  display: inline-flex;
+    287 +  align-items: center;
+    288 +  gap: 10px;
+    289 +  padding: 9px 12px;
+    290 +  border-radius: 999px;
+    291 +  background: rgba(255, 255, 255, 0.05);
+    292 +  color: var(--text);
+    293 +}
+    294 +
+    295 +.chip--accent {
+    296 +  background: rgba(160, 200, 255, 0.14);
+    297 +}
+    298 +
+    299 +.legend__swatch {
+    300 +  width: 10px;
+    301 +  height: 10px;
+    302 +  border-radius: 999px;
+    303 +  box-shadow: 0 0 18px currentColor;
+    304 +}
+    305 +
+    306 +.desktop-inspector {
+    307 +  display: block;
+    308 +}
+    309 +
+    310 +.inspector {
+    311 +  height: 100%;
+    312 +  padding: 22px;
+    313 +  border-radius: 30px;
+    314 +}
+    315 +
+    316 +.inspector__section + .inspector__section {
+    317 +  margin-top: 22px;
+    318 +  padding-top: 20px;
+    319 +  border-top: 1px solid rgba(160, 180, 255, 0.1);
+    320 +}
+    321 +
+    322 +.facts {
+    323 +  margin: 0;
+    324 +  display: grid;
+    325 +  gap: 12px;
+    326 +}
+    327 +
+    328 +.facts div {
+    329 +  display: flex;
+    330 +  justify-content: space-between;
+    331 +  gap: 16px;
+    332 +}
+    333 +
+    334 +.facts dt,
+    335 +.inspector h3 {
+    336 +  color: rgba(230, 236, 255, 0.7);
+    337 +}
+    338 +
+    339 +.facts dd {
+    340 +  margin: 0;
+    341 +  text-align: right;
+    342 +}
+    343 +
+    344 +.signal-list__item {
+    345 +  display: inline-flex;
+    346 +  align-items: center;
+    347 +  gap: 10px;
+    348 +  width: 100%;
+    349 +  padding: 12px 14px;
+    350 +  border-radius: 18px;
+    351 +  color: var(--text);
+    352 +  background: rgba(255, 255, 255, 0.05);
+    353 +}
+    354 +
+    355 +.editor {
+    356 +  display: flex;
+    357 +  flex-direction: column;
+    358 +  gap: 18px;
+    359 +}
+    360 +
+    361 +.editor__header {
+    362 +  display: flex;
+    363 +  align-items: start;
+    364 +  justify-content: space-between;
+    365 +  gap: 12px;
+    366 +}
+    367 +
+    368 +.form-grid {
+    369 +  display: grid;
+    370 +  grid-template-columns: repeat(2, minmax(0, 1fr));
+    371 +  gap: 12px;
+    372 +}
+    373 +
+    374 +.form-error {
+    375 +  margin: 0;
+    376 +  color: #ff9cab;
+    377 +}
+    378 +
+    379 +.mobile-inspector-toggle,
+    380 +.mobile-drawer {
+    381 +  display: none;
+    382 +}
+    383 +
+    384 +@media (max-width: 1080px) {
+    385 +  .app-shell {
+    386 +    padding: 16px;
+    387 +  }
+    388 +
+    389 +  .topbar {
+    390 +    grid-template-columns: 1fr;
+    391 +  }
+    392 +
+    393 +  .topbar__meta {
+    394 +    justify-self: start;
+    395 +    flex-direction: row;
+    396 +    flex-wrap: wrap;
+    397 +  }
+    398 +
+    399 +  .workspace {
+    400 +    grid-template-columns: 1fr;
+    401 +    min-height: auto;
+    402 +  }
+    403 +
+    404 +  .desktop-inspector {
+    405 +    display: none;
+    406 +  }
+    407 +
+    408 +  .map-stage,
+    409 +  .graph-canvas {
+    410 +    min-height: 64vh;
+    411 +  }
+    412 +
+    413 +  .mobile-inspector-toggle {
+    414 +    position: fixed;
+    415 +    right: 18px;
+    416 +    bottom: 18px;
+    417 +    z-index: 4;
+    418 +    display: inline-flex;
+    419 +    align-items: center;
+    420 +    justify-content: center;
+    421 +    min-height: 48px;
+    422 +    padding: 0 18px;
+    423 +    border-radius: 999px;
+    424 +    color: #091120;
+    425 +    background: linear-gradient(135deg, #eaf9ff, #a0b6ff);
+    426 +    box-shadow: var(--shadow);
+    427 +  }
+    428 +
+    429 +  .mobile-drawer {
+    430 +    position: fixed;
+    431 +    right: 0;
+    432 +    bottom: 0;
+    433 +    left: 0;
+    434 +    z-index: 3;
+    435 +    display: block;
+    436 +    transform: translateY(104%);
+    437 +    transition: transform 220ms ease;
+    438 +    padding: 12px;
+    439 +  }
+    440 +
+    441 +  .mobile-drawer--open {
+    442 +    transform: translateY(0);
+    443 +  }
+    444 +
+    445 +  .mobile-drawer .inspector {
+    446 +    max-height: 72vh;
+    447 +    overflow: auto;
+    448 +    border-radius: 28px 28px 0 0;
+    449 +    background: var(--panel-strong);
+    450 +  }
+    451 +
+    452 +  .legend {
+    453 +    width: calc(100% - 32px);
+    454 +    left: 16px;
+    455 +    right: 16px;
+    456 +    bottom: 16px;
+    457 +  }
+    458 +}
+    459 +
+    460 +@media (max-width: 720px) {
+    461 +  .field,
+    462 +  .field--search {
+    463 +    min-width: 100%;
+    464 +  }
+    465 +
+    466 +  .form-grid {
+    467 +    grid-template-columns: 1fr;
+    468 +  }
+    469 +}
+
+  └ Desktop/aww/src/types.ts (+79 -0)
+     1 +export type PersonType = "student" | "nonStudent";
+     2 +export type RelationshipWeight = 1 | 0.5 | -1;
+     3 +
+     4 +export interface GraphPosition {
+     5 +  x: number;
+     6 +  y: number;
+     7 +}
+     8 +
+     9 +export interface PersonNode {
+    10 +  id: string;
+    11 +  name: string;
+    12 +  type: PersonType;
+    13 +  age: number;
+    14 +  interests: string[];
+    15 +  startupsBuilt: string[];
+    16 +  background: string;
+    17 +  studentInfo?: {
+    18 +    university: string;
+    19 +    major: string;
+    20 +    year: string;
+    21 +  };
+    22 +  nonStudentInfo?: {
+    23 +    company: string;
+    24 +    currentPosition: string;
+    25 +  };
+    26 +  isRoot: boolean;
+    27 +  createdAt: string;
+    28 +  updatedAt: string;
+    29 +  position?: GraphPosition;
+    30 +}
+    31 +
+    32 +export interface RelationshipEdge {
+    33 +  id: string;
+    34 +  source: string;
+    35 +  target: string;
+    36 +  weight: RelationshipWeight;
+    37 +  createdAt: string;
+    38 +  updatedAt: string;
+    39 +}
+    40 +
+    41 +export interface GraphDocument {
+    42 +  version: number;
+    43 +  nodes: PersonNode[];
+    44 +  edges: RelationshipEdge[];
+    45 +}
+    46 +
+    47 +export interface PersonDraft {
+    48 +  id?: string;
+    49 +  name: string;
+    50 +  type: PersonType;
+    51 +  age: number;
+    52 +  interestsText: string;
+    53 +  startupsText: string;
+    54 +  background: string;
+    55 +  university: string;
+    56 +  major: string;
+    57 +  year: string;
+    58 +  company: string;
+    59 +  currentPosition: string;
+    60 +}
+    61 +
+    62 +export interface ConnectionDraft {
+    63 +  id?: string;
+    64 +  source: string;
+    65 +  target: string;
+    66 +  weight: RelationshipWeight;
+    67 +}
+    68 +
+    69 +export interface FilterState {
+    70 +  type: "all" | PersonType;
+    71 +  interest: string;
+    72 +  weight: "all" | RelationshipWeight;
+    73 +}
+    74 +
+    75 +export interface ImportResult {
+    76 +  ok: boolean;
+    77 +  message: string;
+    78 +  document?: GraphDocument;
+    79 +}
+
+  └ Desktop/aww/tsconfig.app.json (+21 -0)
+     1 +{
+     2 +  "compilerOptions": {
+     3 +    "target": "ES2020",
+     4 +    "useDefineForClassFields": true,
+     5 +    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+     6 +    "module": "ESNext",
+     7 +    "skipLibCheck": true,
+     8 +    "moduleResolution": "Bundler",
+     9 +    "allowImportingTsExtensions": false,
+    10 +    "resolveJsonModule": true,
+    11 +    "isolatedModules": true,
+    12 +    "noEmit": true,
+    13 +    "jsx": "react-jsx",
+    14 +    "strict": true,
+    15 +    "noUnusedLocals": true,
+    16 +    "noUnusedParameters": true,
+    17 +    "noFallthroughCasesInSwitch": true,
+    18 +    "types": ["vite/client"]
+    19 +  },
+    20 +  "include": ["src"]
+    21 +}
+
+  └ Desktop/aww/tsconfig.json (+11 -0)
+     1 +{
+     2 +  "files": [],
+     3 +  "references": [
+     4 +    {
+     5 +      "path": "./tsconfig.app.json"
+     6 +    },
+     7 +    {
+
+
+─ Worked for 6m 17s ────────────────────────────────────────────────────────────
+
+• The app scaffold is in place. I’m doing a compile-oriented pass now to catch
+  type and wiring issues before I stop, especially around the React forms and
+  Sigma integration.
+
+• Explored
+  └ Read PersonForm.tsx, GraphCanvas.tsx, ConnectionForm.tsx
+
+────────────────────────────────────────────────────────────────────────────────
+
+• I found a few issues from the code pass: missing form-event type imports, a
+  missing weight filter control, and brittle import parsing. I’m tightening
+  those now and adding delete confirmation so the CRUD flows match the brief
+  more closely.
+
+
+• Explored
+  └ Read SearchFilterBar.tsx, InspectorPanel.tsx
+
+• Edited 5 files (+42 -15)
+  └ Desktop/aww/src/components/ConnectionForm.tsx (+2 -2)
+     1 -import { useState } from "react";
+     1 +import { useState, type FormEvent } from "react";
+     2  import { useGraphStore } from "../store/useGraphStore";
+       ⋮
+    17
+    18 -  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    18 +  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    19      event.preventDefault();
+
+  └ Desktop/aww/src/components/GraphCanvas.tsx (+2 -4)
+    115        defaultEdgeType: "arrow",
+    116 -      allowInvalidContainer: true,
+    116        minCameraRatio: 0.08,
+        ⋮
+    203          label: isMatch || isFocused ? data.label : "",
+    205 -        highlighted: isFocused,
+    204          zIndex: isFocused ? 9 : data.zIndex,
+        ⋮
+    231      const camera = renderer.getCamera();
+    234 -    camera.animate(graph.getNodeAttributes(selectedNodeId), {
+    232 +    const attributes = graph.getNodeAttributes(selectedNodeId) as { x:
+         number; y: number };
+    233 +    camera.animate({ x: attributes.x, y: attributes.y, ratio: 0.35 }, {
+    234        duration: 500,
+    236 -      factor: 0.8,
+    235      });
+
+  └ Desktop/aww/src/components/InspectorPanel.tsx (+6 -1)
+      1  import { EDGE_COLORS, EDGE_LABELS } from "../lib/constants";
+      2 -import { toConnectionDraft, toPersonDraft } from "../lib/utils";
+      2  import { useGraphStore } from "../store/useGraphStore";
+        ⋮
+    160                onClick={() => {
+    161 +                if (!window.confirm("Delete this person and all connect
+         ed relationships?")) {
+    162 +                  return;
+    163 +                }
+    164                  const result = deleteSelectedNode();
+        ⋮
+    202              onClick={() => {
+    203 +              if (!window.confirm("Delete this relationship?")) {
+    204 +                return;
+    205 +              }
+    206                const result = deleteSelectedEdge();
+
+  └ Desktop/aww/src/components/PersonForm.tsx (+2 -2)
+     1 -import { useState } from "react";
+     1 +import { useState, type FormEvent } from "react";
+     2  import { useGraphStore } from "../store/useGraphStore";
+       ⋮
+    17
+    18 -  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    18 +  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    19      event.preventDefault();
+
+  └ Desktop/aww/src/components/SearchFilterBar.tsx (+30 -6)
+     36      if (!file) return;
+     37 -    const text = await file.text();
+     38 -    const result = normalizeImport(JSON.parse(text));
+     39 -    if (result.ok && result.document) {
+     40 -      importDocument(result.document);
+     41 -    } else {
+     42 -      window.alert(result.message);
+     37 +    try {
+     38 +      const text = await file.text();
+     39 +      const result = normalizeImport(JSON.parse(text));
+     40 +      if (result.ok && result.document) {
+     41 +        importDocument(result.document);
+     42 +      } else {
+     43 +        window.alert(result.message);
+     44 +      }
+     45 +    } catch {
+     46 +      window.alert("The selected file is not valid JSON.");
+     47      }
+
+
+✔ You approved codex to run npm install this time
+
+────────────────────────────────────────────────────────────────────────────────
+
+• I’m checking whether dependencies can actually install in this environment so
+  I can validate the app with a real build instead of stopping at static code
+  review.
+
+✔ You approved codex to run test -f /Users/andreali/Desktop/aww/package-
+  lock.json && echo lockfile || ech... this time
+
+• Ran test -f /Users/andreali/Desktop/aww/package-lock.json && echo lockfile ||
+  │ echo no-lockfile
+  └ no-lockfile
+
+✔ You approved codex to run ps -p 37618 -o pid=,state=,command= this time
+
+• Ran ps -p 37618 -o pid=,state=,command=
+  └ (no output)
+
+✔ You approved codex to run test -d /Users/andreali/Desktop/aww/node_modules &&
+  echo installed || echo mi... this time
+
+• Ran test -d /Users/andreali/Desktop/aww/node_modules && echo installed || echo
+  │ missing
+  └ missing
+
+• Ran git -C /Users/andreali/Desktop/aww status --short
+  └ ?? .DS_Store
+    ?? docs/.DS_Store
+    … +5 lines
+    ?? tsconfig.node.json
+    ?? vite.config.ts
+
+✔ You approved codex to run tsc -v this time
+
+• Ran tsc -v
+  └ zsh:1: command not found: tsc
+
+• Waited for background terminal · npm install
+
+────────────────────────────────────────────────────────────────────────────────
+
+• I can’t complete a real build here because dependencies aren’t installable in
+  the current sandbox and there’s no global TypeScript compiler. I’m doing one
+  last repo hygiene pass and then I’ll hand back the app with the validation gap
+  called out explicitly.
+
+✔ You approved codex to run find /Users/andreali/Desktop/aww/src -maxdepth 3
+  -type f | sort this time
+
+• Explored
+  └ Search React\.FormEvent|toConnectionDraft|toPersonDraft|
+allowInvalidContainer|
+           factor: in aww
+    List aww
+
+• Added Desktop/aww/.gitignore (+3 -0)
+    1 +node_modules
+    2 +dist
+    3 +.DS_Store
+
+• Updated Plan
+  └ The React app scaffold, graph UI, forms, persistence, and responsive
+    inspector are implemented. I could not run a real build because dependency
+    installation is blocked in this sandbox, so verification is limited to
+    static review.
+    ✔ Inspect available tooling and current repo contents
+    ✔ Scaffold Vite-style React/TypeScript app structure and config
+    ✔ Implement graph data model, store, persistence, and seeded sample data
+    ✔ Build atmospheric UI shell, forms, inspector, and responsive behavior
+    ✔ Verify with available checks and summarize any gaps
+
+────────────────────────────────────────────────────────────────────────────────
+
+• Built the standalone React app in /Users/andreali/Desktop/aww with a Vite-
+  style structure, atmospheric full-screen graph UI, seeded relationship data,
+  local JSON persistence, import/export, search/filter controls, and responsive
+  inspector/forms. The main entry points are package.json, src/App.tsx, src/
+  components/GraphCanvas.tsx, and src/store/useGraphStore.ts.
+
+  I also added schema/types and sample data in src/types.ts, src/lib/
+  sampleData.ts, and the visual system in src/styles.css. Repo hygiene is
+  covered with .gitignore.
+
+  I could not run npm install or a real build in this sandbox, so this is not
+  runtime-verified. The next local step is cd /Users/andreali/Desktop/aww && npm
+  install && npm run dev; if anything surfaces during that compile pass, send me
+  the error output and I’ll fix it quickly.
+
+
+› can you run the website so I can open it locally
+
+
+• I need to install the React dependencies and start the Vite dev server in /
+  Users/andreali/Desktop/aww, then I can give you the local URL to open.
+
+• I can’t request escalation in this mode, so I’m trying the install and dev
+  server directly inside the current sandbox first.
+
+✔ You approved codex to run npm install this time
+
+• Waited for background terminal · npm install
+
+• The install hasn’t produced output yet, which usually means it’s waiting on
+  network access in this sandbox. I’m checking whether anything actually landed
+  before deciding the next move.
+
+✔ You approved codex to run test -d /Users/andreali/Desktop/aww/node_modules &&
+  echo installed || echo mi... this time
+
+• Explored
+  └ List aww
+
+• Ran test -d /Users/andreali/Desktop/aww/node_modules && echo installed || echo
+  │ missing
+  └ missing
+
+✔ You approved codex to run ps -p 21870 -o pid=,state=,command= this time
+
+• Ran ps -p 21870 -o pid=,state=,command=
+  └ (no output)
+
+────────────────────────────────────────────────────────────────────────────────
+
+• I can’t start it from here because the sandbox can’t fetch npm packages, so
+  npm install never completes and no node_modules were created.
+
+  Run this locally in Terminal:
+
+  cd /Users/andreali/Desktop/aww
+  npm install
+  npm run dev
+
+  Then open the URL Vite prints, usually http://127.0.0.1:5173/.
+
+  If you want, I can stay on this and fix any install or runtime error once you
+  paste the output.
+
+
+› it hosted it on http://localhost:5173/ but the screen is black/ bluish, there
+  is not feature to add any people
+
+
+• Ran npm install
+  └ npm error code ENOTFOUND
+    npm error syscall getaddrinfo
+    … +9 lines
+    npm error A complete log of this run can be found in: /Users/andreali/.npm/
+    _logs/2026-03-16T06_23_37_235Z-debug-0.log
+
+────────────────────────────────────────────────────────────────────────────────
+
+• The likely issue is a runtime error rather than just styling: the background
+  is rendering, but the UI controls aren’t, which means part of the React tree
+  is probably failing. I’m reviewing the app code for the most likely
+  breakpoints and will patch the add/edit UI so it’s unmistakably accessible.
+
+• I found one concrete bug that can explain the broken first load: the graph
+  code assumes the root node exists before the store has hydrated from
+  localStorage/sample data. I’m patching that now and adding visible in-canvas
+  action buttons so “Add person” doesn’t depend only on the header.
+
+
+• Edited 3 files (+41 -2)
+  └ Desktop/aww/src/App.tsx (+21 -0)
+     7
+     8 +function QuickActions(): JSX.Element {
+     9 +  const openPersonPanel = useGraphStore((state) => state.openPersonPanel
+        );
+    10 +  const openConnectionPanel = useGraphStore((state) => state.openConnect
+        ionPanel);
+    11 +
+    12 +  return (
+    13 +    <div className="quick-actions">
+    14 +      <button type="button" className="button" onClick={() => openPerson
+        Panel()}>
+    15 +        Add person
+    16 +      </button>
+    17 +      <button
+    18 +        type="button"
+    19 +        className="button button--ghost"
+    20 +        onClick={() => openConnectionPanel()}
+    21 +      >
+    22 +        Add connection
+    23 +      </button>
+    24 +    </div>
+    25 +  );
+    26 +}
+    27 +
+    28  function MobileInspectorToggle(): JSX.Element {
+       ⋮
+    84          <section className="map-stage glass">
+    85 +          <QuickActions />
+    86            <GraphCanvas />
+
+  └ Desktop/aww/src/components/GraphCanvas.tsx (+4 -2)
+    53
+    54 -  graph.setNodeAttribute(ROOT_NODE_ID, "x", 0);
+    55 -  graph.setNodeAttribute(ROOT_NODE_ID, "y", 0);
+    54 +  if (graph.hasNode(ROOT_NODE_ID)) {
+    55 +    graph.setNodeAttribute(ROOT_NODE_ID, "x", 0);
+    56 +    graph.setNodeAttribute(ROOT_NODE_ID, "y", 0);
+    57 +  }
+
+
+────────────────────────────────────────────────────────────────────────────────
+
+• I fixed the startup bug most likely causing the broken first render, and I
+  added in-canvas Add person / Add connection buttons so the creation flow is
+  always visible.
+
+  Refresh http://localhost:5173/. If Vite didn’t hot-reload, stop and restart:
+
+  cd /Users/andreali/Desktop/aww
+  npm run dev
+
+  If the page is still just dark after refresh, open DevTools Console and paste
+  the first error line. That will tell me exactly what’s still failing.
+
+
+› remove all the additional people except me: Andrea Li. my year should also be
+  a sophomore
+
+
+• I’m updating the seeded graph so it only contains Andrea Li and changing the
+  root profile year to sophomore. Because the app persists to localStorage, I’ll
+  also tell you how to clear the old saved graph so the change shows up
+  immediately.
+
+
+• Edited Desktop/aww/src/lib/sampleData.ts (+2 -191)
+     20          major: "Computer Science",
+     21 -        year: "Junior",
+     21 +        year: "Sophomore",
+     22        },
+        ⋮
+     26        position: { x: 0, y: 0 },
+     27 -    },
+     28 -    {
+     29 -      id: "maya",
+     30 -      name: "Maya Chen",
+     31 -      type: "student",
+     32 -      age: 22,
+     33 -      interests: ["robotics", "hard tech", "mentorship"],
+     34 -      startupsBuilt: ["Orbit Forge"],
+     35 -      background: "Runs robotics demos and is eager to mentor younger b
+         uilders.",
+     36 -      studentInfo: {
+     37 -        university: "Stanford",
+     38 -        major: "Mechanical Engineering",
+     39 -        year: "Senior",
+     40 -      },
+     41 -      isRoot: false,
+     42 -      createdAt: timestamp,
+     43 -      updatedAt: timestamp,
+     44 -    },
+     45 -    {
+     46 -      id: "noah",
+     47 -      name: "Noah Patel",
+     48 -      type: "student",
+     49 -      age: 20,
+     50 -      interests: ["applied ai", "research", "product"],
+     51 -      startupsBuilt: [],
+     52 -      background: "Moves between lab work and product sprints with unus
+         ual speed.",
+     53 -      studentInfo: {
+     54 -        university: "MIT",
+     55 -        major: "EECS",
+     56 -        year: "Sophomore",
+     57 -      },
+     58 -      isRoot: false,
+     59 -      createdAt: timestamp,
+     60 -      updatedAt: timestamp,
+     61 -    },
+     62 -    {
+     63 -      id: "selene",
+     64 -      name: "Selene Ortiz",
+     65 -      type: "student",
+     66 -      age: 23,
+     67 -      interests: ["climate", "policy", "community"],
+     68 -      startupsBuilt: ["Civic Grid"],
+     69 -      background: "Connects policy language to startup execution and fu
+         ndraising.",
+     70 -      studentInfo: {
+     71 -        university: "Berkeley",
+     72 -        major: "Environmental Economics",
+     73 -        year: "Senior",
+     74 -      },
+     75 -      isRoot: false,
+     76 -      createdAt: timestamp,
+     77 -      updatedAt: timestamp,
+     78 -    },
+     79 -    {
+     80 -      id: "adrian",
+     81 -      name: "Adrian Brooks",
+     82 -      type: "nonStudent",
+     83 -      age: 31,
+     84 -      interests: ["venture", "market maps", "operators"],
+     85 -      startupsBuilt: ["Atlas Ledger"],
+     86 -      background: "Former founder turned partner who likes highly speci
+         fic thesis conversations.",
+     87 -      nonStudentInfo: {
+     88 -        company: "Northstar Ventures",
+     89 -        currentPosition: "Investor",
+     90 -      },
+     91 -      isRoot: false,
+     92 -      createdAt: timestamp,
+     93 -      updatedAt: timestamp,
+     94 -    },
+     95 -    {
+     96 -      id: "rhea",
+     97 -      name: "Rhea Kim",
+     98 -      type: "nonStudent",
+     99 -      age: 28,
+    100 -      interests: ["design systems", "consumer", "storytelling"],
+    101 -      startupsBuilt: [],
+    102 -      background: "Creative director who spots product positioning issu
+         es immediately.",
+    103 -      nonStudentInfo: {
+    104 -        company: "Sundial Studio",
+    105 -        currentPosition: "Creative Director",
+    106 -      },
+    107 -      isRoot: false,
+    108 -      createdAt: timestamp,
+    109 -      updatedAt: timestamp,
+    110 -    },
+    111 -    {
+    112 -      id: "jonas",
+    113 -      name: "Jonas Reed",
+    114 -      type: "nonStudent",
+    115 -      age: 34,
+    116 -      interests: ["bio", "infra", "talent"],
+    117 -      startupsBuilt: ["Helix Dock", "Vanta Bio"],
+    118 -      background: "Hyper-connected biotech operator with a strong patte
+         rn library.",
+    119 -      nonStudentInfo: {
+    120 -        company: "Vanta Bio",
+    121 -        currentPosition: "Founder",
+    122 -      },
+    123 -      isRoot: false,
+    124 -      createdAt: timestamp,
+    125 -      updatedAt: timestamp,
+    126 -    },
+    127 -    {
+    128 -      id: "claire",
+    129 -      name: "Claire Wu",
+    130 -      type: "student",
+    131 -      age: 21,
+    132 -      interests: ["media", "founder communities", "events"],
+    133 -      startupsBuilt: ["Gather Thread"],
+    134 -      background: "Excellent convener, but can over-index on social pro
+         of and brand.",
+    135 -      studentInfo: {
+    136 -        university: "USC",
+    137 -        major: "Media Arts",
+    138 -        year: "Junior",
+    139 -      },
+    140 -      isRoot: false,
+    141 -      createdAt: timestamp,
+    142 -      updatedAt: timestamp,
+     27      }
+     28    ],
+    145 -  edges: [
+    146 -    {
+    147 -      id: "edge-1",
+    148 -      source: ROOT_NODE_ID,
+    149 -      target: "maya",
+    150 -      weight: 1,
+    151 -      createdAt: timestamp,
+    152 -      updatedAt: timestamp,
+    153 -    },
+    154 -    {
+    155 -      id: "edge-2",
+    156 -      source: ROOT_NODE_ID,
+    157 -      target: "noah",
+    158 -      weight: 1,
+    159 -      createdAt: timestamp,
+    160 -      updatedAt: timestamp,
+    161 -    },
+    162 -    {
+    163 -      id: "edge-3",
+    164 -      source: ROOT_NODE_ID,
+    165 -      target: "selene",
+    166 -      weight: 0.5,
+    167 -      createdAt: timestamp,
+    168 -      updatedAt: timestamp,
+    169 -    },
+    170 -    {
+    171 -      id: "edge-4",
+    172 -      source: ROOT_NODE_ID,
+    173 -      target: "adrian",
+    174 -      weight: 1,
+    175 -      createdAt: timestamp,
+    176 -      updatedAt: timestamp,
+    177 -    },
+    178 -    {
+    179 -      id: "edge-5",
+    180 -      source: ROOT_NODE_ID,
+    181 -      target: "rhea",
+    182 -      weight: 0.5,
+    183 -      createdAt: timestamp,
+    184 -      updatedAt: timestamp,
+    185 -    },
+    186 -    {
+    187 -      id: "edge-6",
+    188 -      source: ROOT_NODE_ID,
+    189 -      target: "claire",
+    190 -      weight: -1,
+    191 -      createdAt: timestamp,
+    192 -      updatedAt: timestamp,
+    193 -    },
+    194 -    {
+    195 -      id: "edge-7",
+    196 -      source: "maya",
+
+
+────────────────────────────────────────────────────────────────────────────────
+
+• I changed the seeded data so the graph contains only Andrea Li, and your year
+  is now Sophomore in sampleData.ts.
+
+  Because the app saves the old graph in localStorage, refresh alone may still
+  show the previous people. To apply the new seed immediately, open DevTools on
+  http://localhost:5173/, go to Application > Local Storage >
+  http://localhost:5173, delete aww.relationship-map.document, then refresh the
+  page. If you want, I can also add a visible “Reset graph” button so you don’t
+  have to do that manually.
+
+
+› there should be a button when I add a new person automatically to add
+  connection. This would add a double sided connection to a -> b and b -> a
+
+
+• I’m using brainstorming here because this changes app behavior. I’ve already
+  got the project context, so I’m narrowing one decision before I implement the
+  connection flow.
+
+• When you create a person, should the app always create the two reciprocal
+  edges immediately between Andrea Li and that new person by default, or do you
+  want the button to let you choose any existing person as the counterpart?
+
+
+› choose
+
+
+• That sets the flow: after saving a person, the app should offer an “Add
+  connection” action where you choose an existing counterpart and create both
+  directed edges in one step. I need one more detail before I lock the behavior.
+
+• Should that post-save action open a small prompt with three choices: Skip,
+  One-way connection, or Two-way connection?
+
+
+› no just default 2 way conneciton
+
+
+• Behavior is clear now: after saving a new person, the app should immediately
+  collect one existing counterpart and then create both A → B and B → A edges by
+  default, with no one-way option.
+
+  Approaches:
+
+  1. Recommended: after person save, open a compact “connect this person” panel
+     that asks only for the counterpart and applies reciprocal edges
+     automatically. Fast, explicit, low risk.
+  2. Inline form expansion inside the person form. Fewer transitions, but more
+     crowded and harder to reason about after validation errors.
+  3. Auto-connect to a preselected node. Fastest, but too implicit since you
+     want to choose the counterpart.
+
+  Design:
+
+  - Saving a brand-new person will not just close the panel. It will transition
+    into a minimal follow-up connection step.
+  - That step will show the new person as fixed on one side, a dropdown of
+    existing people on the other side, and create two edges on submit.
+  - Editing an existing person will keep current behavior and not trigger this
+    flow.
+  - Validation will still prevent self-links and duplicate directed edges; if
+    either reciprocal edge already exists, the app will show a clear error
+    instead of partially creating one side.
+
+  Reply approve and I’ll implement it.
+
+• Behavior is clear now: after saving a new person, the app should immediately
+  collect one existing counterpart and then create both A → B and B → A edges by
+  default, with no one-way option.
+
+  Approaches:
+
+  1. Recommended: after person save, open a compact “connect this person” panel
+     that asks only for the counterpart and applies reciprocal edges
+     automatically. Fast, explicit, low risk.
+  2. Inline form expansion inside the person form. Fewer transitions, but more
+     crowded and harder to reason about after validation errors.
+  3. Auto-connect to a preselected node. Fastest, but too implicit since you
+     want to choose the counterpart.
+
+  Design:
+
+  - Saving a brand-new person will not just close the panel. It will transition
+    into a minimal follow-up connection step.
+  - That step will show the new person as fixed on one side, a dropdown of
+    existing people on the other side, and create two edges on submit.
+  - Editing an existing person will keep current behavior and not trigger this
+    flow.
+  - Validation will still prevent self-links and duplicate directed edges; if
+    either reciprocal edge already exists, the app will show a clear error
+    instead of partially creating one side.
+
+  Reply approve and I’ll implement it.
+
+
+› approve
+
+
+• I’ve got approval. I’m wiring a post-save reciprocal-connection flow for new
+  people only, updating the store first so the UI transition is driven by state
+  instead of form-local hacks.
+
+• Updated Plan
+  └ Implementing the approved follow-up flow after creating a new person: choose
+    a counterpart and create reciprocal edges automatically.
+    □ Extend store state for post-create reciprocal connection flow
+    □ Build compact reciprocal connection form and inspector transition
+    □ Verify logic paths and summarize local refresh steps
+
+• Explored
+  └ Read PersonForm.tsx, useGraphStore.ts, InspectorPanel.tsx
+
+────────────────────────────────────────────────────────────────────────────────
+
+• I’ve confirmed the current store closes immediately after save, so I’m adding
+  a dedicated follow-up panel state for “connect this new person” and keeping
+  edits untouched.
+
+
+• Edited 4 files (+198 -5)
+  └ Desktop/aww/src/components/InspectorPanel.tsx (+13 -0)
+     4  import { PersonForm } from "./PersonForm";
+     5 +import { ReciprocalConnectionForm } from "./ReciprocalConnectionForm";
+     6
+       ⋮
+    47
+    48 +  if (
+    49 +    panelMode === "reciprocalConnection" &&
+    50 +    panelSeed &&
+    51 +    "personId" in panelSeed
+    52 +  ) {
+    53 +    return (
+    54 +      <section className="inspector glass">
+    55 +        <ReciprocalConnectionForm draft={panelSeed} />
+    56 +      </section>
+    57 +    );
+    58 +  }
+    59 +
+    60    const selectedNode = nodes.find((node) => node.id === selectedNodeId)
+        ?? null;
+
+  └ Desktop/aww/src/components/ReciprocalConnectionForm.tsx (+107 -0)
+      1 +import { useMemo, useState, type FormEvent } from "react";
+      2 +import { useGraphStore } from "../store/useGraphStore";
+      3 +import type { ReciprocalConnectionDraft } from "../types";
+      4 +
+      5 +interface ReciprocalConnectionFormProps {
+      6 +  draft: ReciprocalConnectionDraft;
+      7 +}
+      8 +
+      9 +export function ReciprocalConnectionForm({
+     10 +  draft,
+     11 +}: ReciprocalConnectionFormProps): JSX.Element {
+     12 +  const { nodes, saveReciprocalConnection, closePanel } = useGraphStore
+         ((state) => ({
+     13 +    nodes: state.document.nodes,
+     14 +    saveReciprocalConnection: state.saveReciprocalConnection,
+     15 +    closePanel: state.closePanel,
+     16 +  }));
+     17 +  const [localDraft, setLocalDraft] = useState<ReciprocalConnectionDraf
+         t>(draft);
+     18 +  const [error, setError] = useState<string | null>(null);
+     19 +
+     20 +  const person = useMemo(
+     21 +    () => nodes.find((node) => node.id === localDraft.personId) ?? null
+         ,
+     22 +    [localDraft.personId, nodes],
+     23 +  );
+     24 +  const counterpartOptions = useMemo(
+     25 +    () => nodes.filter((node) => node.id !== localDraft.personId),
+     26 +    [localDraft.personId, nodes],
+     27 +  );
+     28 +
+     29 +  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+     30 +    event.preventDefault();
+     31 +    const result = saveReciprocalConnection(localDraft);
+     32 +    if (!result.ok) {
+     33 +      setError(result.message ?? "Could not create reciprocal connectio
+         n.");
+     34 +      return;
+     35 +    }
+     36 +    setError(null);
+     37 +  };
+     38 +
+     39 +  return (
+     40 +    <form className="editor" onSubmit={handleSubmit}>
+     41 +      <div className="editor__header">
+     42 +        <div>
+     43 +          <span className="eyebrow">Connect new person</span>
+     44 +          <h3>Create two-way relationship</h3>
+     45 +        </div>
+     46 +        <button type="button" className="icon-button" onClick={closePan
+         el}>
+     47 +          Skip
+     48 +        </button>
+     49 +      </div>
+     50 +
+     51 +      <p className="editor__copy">
+     52 +        {person?.name ?? "This person"} will be connected in both direc
+         tions with the
+     53 +        counterpart you choose.
+     54 +      </p>
+     55 +
+     56 +      <div className="form-grid">
+     57 +        <label className="field">
+     58 +          <span>New person</span>
+     59 +          <input value={person?.name ?? ""} disabled />
+     60 +        </label>
+     61 +        <label className="field">
+     62 +          <span>Connect with</span>
+     63 +          <select
+     64 +            value={localDraft.counterpartId}
+     65 +            onChange={(event) =>
+     66 +              setLocalDraft((current) => ({
+     67 +                ...current,
+     68 +                counterpartId: event.target.value,
+     69 +              }))
+     70 +            }
+     71 +          >
+     72 +            <option value="">Select one</option>
+     73 +            {counterpartOptions.map((node) => (
+     74 +              <option key={node.id} value={node.id}>
+     75 +                {node.name}
+     76 +              </option>
+     77 +            ))}
+     78 +          </select>
+     79 +        </label>
+     80 +        <label className="field">
+     81 +          <span>Signal</span>
+     82 +          <select
+     83 +            value={localDraft.weight}
+     84 +            onChange={(event) =>
+     85 +              setLocalDraft((current) => ({
+     86 +                ...current,
+     87 +                weight: Number(event.target.value) as ReciprocalConnect
+         ionDraft["weight"],
+     88 +              }))
+     89 +            }
+     90 +          >
+     91 +            <option value={1}>Strong alignment</option>
+     92 +            <option value={0.5}>Neutral / mixed</option>
+     93 +            <option value={-1}>Friction</option>
+     94 +          </select>
+     95 +        </label>
+     96 +      </div>
+     97 +
+     98 +      {error ? <p className="form-error">{error}</p> : null}
+     99 +
+    100 +      <div className="button-row">
+    101 +        <button type="submit" className="button" disabled={!localDraft.
+         counterpartId}>
+    102 +          Add two-way connection
+    103 +        </button>
+    104 +      </div>
+    105 +    </form>
+    106 +  );
+    107 +}
+
+  └ Desktop/aww/src/store/useGraphStore.ts (+72 -5)
+     16    PersonDraft,
+     17 +  ReciprocalConnectionDraft,
+     18  } from "../types";
+     19
+     19 -type PanelMode = "person" | "connection" | null;
+     20 +type PanelMode = "person" | "connection" | "reciprocalConnection" | nul
+         l;
+     21
+        ⋮
+     40    openConnectionPanel: (edgeId?: string) => void;
+     41 +  openReciprocalConnectionPanel: (personId: string) => void;
+     42    closePanel: () => void;
+     41 -  savePerson: (draft: PersonDraft) => { ok: boolean; message?: string }
+         ;
+     43 +  savePerson: (
+     44 +    draft: PersonDraft,
+     45 +  ) => { ok: boolean; message?: string; personId?: string; isNew?: bool
+         ean };
+     46    saveConnection: (draft: ConnectionDraft) => { ok: boolean; message?:
+         string };
+     47 +  saveReciprocalConnection: (
+     48 +    draft: ReciprocalConnectionDraft,
+     49 +  ) => { ok: boolean; message?: string };
+     50    deleteSelectedNode: () => { ok: boolean; message: string };
+        ⋮
+    121    },
+    122 +  openReciprocalConnectionPanel: (personId) => {
+    123 +    const exists = get().document.nodes.some((entry) => entry.id === pe
+         rsonId);
+    124 +    if (!exists) return;
+    125 +    set({
+    126 +      panelMode: "reciprocalConnection",
+    127 +      panelSeed: {
+    128 +        personId,
+    129 +        counterpartId: "",
+    130 +        weight: 1,
+    131 +      },
+    132 +      selectedNodeId: personId,
+    133 +      selectedEdgeId: null,
+    134 +    });
+    135 +  },
+    136    closePanel: () => set({ panelMode: null, panelSeed: null }),
+        ⋮
+    152        document,
+    132 -      panelMode: null,
+    133 -      panelSeed: null,
+    153 +      panelMode: existing ? null : "reciprocalConnection",
+    154 +      panelSeed: existing
+    155 +        ? null
+    156 +        : {
+    157 +            personId: nextNode.id,
+    158 +            counterpartId: "",
+    159 +            weight: 1,
+    160 +          },
+    161        selectedNodeId: nextNode.id,
+        ⋮
+    165      scheduleSave(document, set);
+    139 -    return { ok: true };
+    166 +    return { ok: true, personId: nextNode.id, isNew: !existing };
+    167    },
+        ⋮
+    192    },
+    193 +  saveReciprocalConnection: (draft) => {
+    194 +    const forward: ConnectionDraft = {
+    195 +      source: draft.personId,
+    196 +      target: draft.counterpartId,
+    197 +      weight: draft.weight,
+    198 +    };
+    199 +    const backward: ConnectionDraft = {
+    200 +      source: draft.counterpartId,
+    201 +      target: draft.personId,
+    202 +      weight: draft.weight,
+    203 +    };
+    204 +
+    205 +    const state = get();
+    206 +    const forwardError = validateConnectionDraft(forward, state.documen
+         t.edges);
+    207 +    if (forwardError) return { ok: false, message: forwardError };
+    208 +
+    209 +    const backwardError = validateConnectionDraft(backward, state.docum
+         ent.edges);
+    210 +    if (backwardError) return { ok: false, message: backwardError };
+    211 +
+    212 +    const nextEdges = [
+    213 +      ...state.document.edges,
+    214 +      createEdgeFromDraft(forward),
+    215 +      createEdgeFromDraft(backward),
+    216 +    ];
+    217 +    const document = {
+    218 +      ...state.document,
+    219 +      edges: nextEdges,
+
+
+────────────────────────────────────────────────────────────────────────────────
+
+• The new flow is in place. I’m doing a quick consistency pass now for unused
+  paths and any UI text/style gaps around the reciprocal connection step.
+
+• Explored
+  └ Read ReciprocalConnectionForm.tsx, styles.css
+    Search openReciprocalConnectionPanel|saveReciprocalConnection|
+           reciprocalConnection|editor__copy in aww
+
+────────────────────────────────────────────────────────────────────────────────
+
+• I found one type gap from the new flow: panelSeed still only allowed person/
+  connection drafts. I’m fixing that union and adding small styles for the
+  follow-up panel so it doesn’t render awkwardly.
+
+
+• Explored
+  └ Read styles.css
+    Search button:hover|icon-button:hover|\.editor \{ in styles.css
+    Read useGraphStore.ts, styles.css
+
+• Edited 2 files (+14 -1)
+  └ Desktop/aww/src/store/useGraphStore.ts (+1 -1)
+    29    panelMode: PanelMode;
+
+
+• Updated Plan
+  └ The reciprocal post-create flow is implemented and the inspector now
+    transitions to a dedicated two-way connection step after adding a person.
+    ✔ Extend store state for post-create reciprocal connection flow
+    ✔ Build compact reciprocal connection form and inspector transition
+    ✔ Verify logic paths and summarize local refresh steps
+
+────────────────────────────────────────────────────────────────────────────────
+
+• I implemented the new flow. After you add a brand-new person, the inspector
+  now immediately switches to a compact “Create two-way relationship” step where
+  you choose an existing person, and the app creates both A → B and B → A
+  automatically. The main changes are in useGraphStore.ts,
+  ReciprocalConnectionForm.tsx, and InspectorPanel.tsx.
+
+  Refresh http://localhost:5173/. If hot reload misses it, restart Vite with npm
+  run dev. Then try:
+
+  1. Click Add person.
+  2. Save the new person.
+  3. Choose who to connect them with.
+  4. Click Add two-way connection.
+
+  I couldn’t run a full compile here, so if the browser shows any error after
+  refresh, paste the first console error and I’ll fix it directly.
+
+ 
+› Improve documentation in @filename
+ 
+  gpt-5.4 default · 78% left · ~
